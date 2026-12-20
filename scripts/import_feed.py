@@ -138,9 +138,10 @@ try:
                     write_shard(buffer, shard_no)
                     shard_no += 1
                     buffer = []
-            if len(stack) > 1:
-                stack[-2].remove(elem)
-            elem.clear()
+            if tag in product_tags:
+                if len(stack) > 1:
+                    stack[-2].remove(elem)
+                elem.clear()
             stack.pop()
 except ET.ParseError as exc:
     raise SystemExit(f"Feed is not valid XML: {exc}")
