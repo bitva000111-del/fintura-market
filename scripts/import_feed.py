@@ -121,17 +121,27 @@ def write_shard(items, number):
 try:
     with urllib.request.urlopen(request, timeout=180) as response:
         # iterparse keeps memory bounded; each product node is cleared after use.
-        for event, elem in ET.iterparse(response, events=("end",)):
-            if local_name(elem.tag) in {"offer", "item", "product"}:
+        stack = []
+        product_tags = {"offer", "item", "product"}
+        for event, elem in ET.iterparse(response, events=("start", "end")):
+            if event == "start":
+                stack.append(elem)
+                continue
+            tag = local_name(elem.tag)
+            has_product_ancestor = any(local_name(parent.tag) in product_tags for parent in stack[:-1])
+            if tag in product_tags and not has_product_ancestor:
                 item = normalize(elem)
                 if item:
                     buffer.append(item)
                     seen += 1
-                elem.clear()
                 if len(buffer) >= SHARD_SIZE:
                     write_shard(buffer, shard_no)
                     shard_no += 1
                     buffer = []
+            if len(stack) > 1:
+                stack[-2].remove(elem)
+            elem.clear()
+            stack.pop()
 except ET.ParseError as exc:
     raise SystemExit(f"Feed is not valid XML: {exc}")
 
