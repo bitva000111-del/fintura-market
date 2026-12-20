@@ -65,7 +65,7 @@ def as_price(value):
 def as_bool(value):
     return str(value).strip().lower() not in {"false", "0", "no", "нет", "off"}
 
-def normalize(node):
+def normalize(node, category_lookup):
     raw = node_value(node)
     if not isinstance(raw, dict):
         raw = {}
@@ -121,8 +121,8 @@ search_index = {}
 
 def add_to_search_index(items, number):
     for item in items:
-        text_value = (item.get("name", "") + " " + item.get("brand", "") + " " + item.get("category", "")).lower()
-        words = re.findall(r"[0-9a-zа-яё]+", text_value)
+        text_value = (item.get("name", "") + " " + item.get("brand", "") + " " + item.get("description", "") + " " + item.get("category", "")).lower().replace("ё", "е")
+        words = re.findall(r"[0-9a-zа-я]+", text_value)
         for word in set(words):
             for size in (2, 3, 4):
                 if len(word) >= size:
@@ -176,6 +176,15 @@ for attempt in range(1, 4):
         actual_length = feed_path.stat().st_size
         if expected_length and actual_length != int(expected_length):
             raise IOError(f"Truncated feed download: expected {expected_length} bytes, received {actual_length}")
+        # Build the feed's category-ID dictionary before processing product records.
+        category_lookup = {}
+        for _, category_node in ET.iterparse(str(feed_path), events=("end",)):
+            if local_name(category_node.tag) == "category":
+                category_id = category_node.attrib.get("id") or category_node.attrib.get("categoryId")
+                category_name = (category_node.text or "").strip()
+                if category_id and category_name:
+                    category_lookup[category_id] = category_name
+            category_node.clear()
         stack = []
         product_tags = {"offer", "item", "product"}
         for event, elem in ET.iterparse(str(feed_path), events=("start", "end")):
@@ -186,7 +195,7 @@ for attempt in range(1, 4):
             has_product_ancestor = any(local_name(parent.tag) in product_tags for parent in stack[:-1])
             is_product_record = tag in product_tags and not has_product_ancestor
             if is_product_record:
-                item = normalize(elem)
+                item = normalize(elem, category_lookup)
                 if item:
                     buffer.append(item)
                     seen += 1

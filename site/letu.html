@@ -109,7 +109,7 @@ async function search(){
   if(my!==requestNo)return;
   const terms=words(q), found=[];
   for(const group of groups) for(const p of group){
-   const hay=words((p.name||'')+' '+(p.brand||'')+' '+(p.category||'')).join(' ');
+   const hay=words((p.name||'')+' '+(p.brand||'')+' '+(p.description||'')+' '+(p.category||'')).join(' ');
    if((!selectedCategory||p.category===selectedCategory)&&terms.every(t=>hay.includes(t))) found.push(p);
   }
   found.sort((a,b)=>Number(b.available)-Number(a.available));
