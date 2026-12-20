@@ -2,6 +2,11 @@ name: Импорт каталога ЛЭТУАЛЬ
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "site/**"
+      - "scripts/import_feed.py"
+      - ".github/workflows/import-letuail.yml"
   schedule:
     - cron: "23 3 * * *"
 
