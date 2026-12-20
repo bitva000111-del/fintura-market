@@ -1,4 +1,4 @@
-name: Импорт фида ЛЭТУАЛЬ
+name: Импорт каталога ЛЭТУАЛЬ
 
 on:
   workflow_dispatch:
@@ -11,20 +11,40 @@ permissions:
 jobs:
   import:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - name: Checkout
+      - name: Получить исходный код
         uses: actions/checkout@v4
-      - name: Set up Python
+
+      - name: Подготовить Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Download and parse XML feed
+
+      - name: Скачать XML и разбить каталог на части
         env:
           ADMITAD_FEED_URL: ${{ secrets.ADMITAD_FEED_URL }}
+          SHARD_SIZE: "2500"
         run: python scripts/import_feed.py
-      - name: Upload normalized feed for inspection
+
+      - name: Проверить полноту каталога
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("site/letu-data")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          total = sum(len(json.loads((root / shard["file"]).read_text(encoding="utf-8"))) for shard in manifest["shards"])
+          assert total == manifest["product_count"], (total, manifest["product_count"])
+          assert total > 1000, f"Unexpectedly small catalogue: {total}"
+          print(f"Проверка пройдена: {total} товаров, частей: {len(manifest['shards'])}")
+          PY
+
+      - name: Сохранить готовые части каталога
         uses: actions/upload-artifact@v4
         with:
-          name: letuail-products-json
-          path: data/letu_products.json
-          retention-days: 3
+          name: letuail-static-catalog
+          path: site/letu-data/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 7
