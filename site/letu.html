@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог ЛЭТУАЛЬ — ФИНТУРА МАРКЕТ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f4;color:#252323;font:16px/1.5 Arial,sans-serif}
+header{background:#211c20;color:#fff;padding:18px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center}
+header a{color:#fff;text-decoration:none}.brand{font-weight:800;letter-spacing:1.5px}.brand span{color:#e8a7bd}
+main{max-width:1120px;margin:32px auto;padding:0 20px}.back{color:#72505e;text-decoration:none}
+h1{font-size:clamp(28px,5vw,42px);margin:18px 0 6px}.lead{color:#716b6d;margin:0 0 24px}
+.search{width:100%;padding:17px 18px;border:1px solid #d8d1d3;border-radius:12px;font-size:17px;background:#fff;outline-color:#a64e70}
+.status{color:#716b6d;margin:14px 2px;min-height:24px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:#fff;border:1px solid #ece7e8;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:220px;object-fit:contain;background:#fff;padding:12px}.info{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.vendor{font-size:12px;letter-spacing:1px;color:#8a596c;font-weight:700}.name{font-size:16px;margin:0;line-height:1.35}.prices{display:flex;gap:10px;align-items:center}.price{font-weight:700;font-size:18px}.old{color:#999;text-decoration:line-through;font-size:14px}
+.buy{display:block;text-align:center;background:#282126;color:#fff;text-decoration:none;padding:11px;border-radius:9px;margin-top:auto}.empty{padding:30px;text-align:center;color:#716b6d}
+footer{text-align:center;padding:35px;color:#888}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../index.html">ФИНТУРА <span>МАРКЕТ</span></a><a href="../stores.html">Бренды</a></header>
+<main>
+<a class="back" href="../stores.html">← Назад к брендам</a>
+<h1>Каталог ЛЭТУАЛЬ</h1>
+<p class="lead">Найдите товар по названию или бренду среди всего каталога.</p>
+<input id="search" class="search" type="search" placeholder="Например: Dior Sauvage, тушь, крем..." autocomplete="off">
+<div id="status" class="status" aria-live="polite">Подготавливаем каталог…</div>
+<section id="products" class="grid" aria-label="Результаты поиска"></section>
+</main>
+<footer>ФИНТУРА МАРКЕТ</footer>
+<script>
+const BASE = './letu-data/';
+const input = document.getElementById('search');
+const statusEl = document.getElementById('status');
+const grid = document.getElementById('products');
+let manifest, indexMap, timer, requestNo=0;
+const cache = new Map();
+const norm = s => s.toLocaleLowerCase('ru').replace(/ё/g,'е');
+const words = s => norm(s).match(/[0-9a-zа-я]+/g) || [];
+async function init(){
+ try{
+  const [m,i]=await Promise.all([fetch(BASE+'manifest.json'),fetch(BASE+'search-index.json')]);
+  if(!m.ok||!i.ok) throw new Error('Файлы каталога пока недоступны');
+  manifest=await m.json(); indexMap=await i.json();
+  statusEl.textContent='В каталоге '+manifest.product_count.toLocaleString('ru-RU')+' товаров. Введите название или бренд.';
+ }catch(e){statusEl.textContent='Не удалось загрузить каталог. Попробуйте обновить страницу.';}
+}
+function candidateShards(query){
+ const terms=[...new Set(words(query))];
+ if(!terms.length) return [];
+ if(terms.some(t=>t.length<2)) return null;
+ let lists=terms.map(t=>indexMap[t.slice(0,Math.min(4,t.length))]||[]);
+ lists.sort((a,b)=>a.length-b.length);
+ if(!lists.length||!lists[0].length)return [];
+ return lists[0].filter(n=>lists.every(a=>a.includes(n)));
+}
+async function getShard(n){
+ if(!cache.has(n)){
+  const file=manifest.shards[n]?.file;
+  if(!file) return [];
+  cache.set(n,fetch(BASE+file).then(r=>{if(!r.ok)throw new Error('shard');return r.json();}));
+ }
+ return cache.get(n);
+}
+function makeCard(p){
+ const article=document.createElement('article');article.className='card';
+ if(p.image){const img=document.createElement('img');img.loading='lazy';img.src=p.image;img.alt=p.name;img.onerror=()=>img.remove();article.append(img);}
+ const info=document.createElement('div');info.className='info';
+ if(p.brand){const brand=document.createElement('div');brand.className='vendor';brand.textContent=p.brand;info.append(brand);}
+ const name=document.createElement('h2');name.className='name';name.textContent=p.name;info.append(name);
+ const prices=document.createElement('div');prices.className='prices';
+ if(p.price!=null){const price=document.createElement('span');price.className='price';price.textContent=Number(p.price).toLocaleString('ru-RU')+' ₽';prices.append(price);}
+ if(p.old_price!=null&&p.old_price>p.price){const old=document.createElement('span');old.className='old';old.textContent=Number(p.old_price).toLocaleString('ru-RU')+' ₽';prices.append(old);}
+ info.append(prices);
+ const link=document.createElement('a');link.className='buy';link.textContent='Перейти к покупке ↗';link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';info.append(link);
+ article.append(info);return article;
+}
+async function search(){
+ const my=++requestNo, q=input.value.trim();
+ grid.replaceChildren();
+ if(!q){statusEl.textContent='Введите название или бренд, чтобы найти товар среди всего каталога.';return;}
+ const candidates=candidateShards(q);
+ if(candidates===null){statusEl.textContent='Введите хотя бы две буквы.';return;}
+ if(!candidates.length){statusEl.textContent='По этому запросу ничего не найдено.';return;}
+ statusEl.textContent='Ищем по каталогу…';
+ try{
+  const groups=await Promise.all(candidates.map(getShard));
+  if(my!==requestNo)return;
+  const terms=words(q), found=[];
+  for(const group of groups) for(const p of group){
+   const hay=words((p.name||'')+' '+(p.brand||'')+' '+(p.description||'')).join(' ');
+   if(terms.every(t=>hay.includes(t))) found.push(p);
+  }
+  found.sort((a,b)=>Number(b.available)-Number(a.available));
+  const shown=found.slice(0,60);
+  shown.forEach(p=>grid.append(makeCard(p)));
+  statusEl.textContent=found.length
+   ? 'Найдено: '+found.length.toLocaleString('ru-RU')+(found.length>60?' · показаны первые 60':'')
+   : 'По этому запросу ничего не найдено.';
+ }catch(e){statusEl.textContent='Не удалось загрузить часть каталога. Попробуйте ещё раз.';}
+}
+input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,250);});
+init();
+</script>
+</body></html>
