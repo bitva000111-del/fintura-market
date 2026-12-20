@@ -2,16 +2,6 @@ name: Импорт каталога ЛЭТУАЛЬ
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "site/**"
-      - "scripts/import_feed.py"
-      - ".github/workflows/import-letuail.yml"
-  schedule:
-    - cron: "23 3 * * *"
-
-permissions:
-  contents: read
 
 jobs:
   import:
@@ -69,10 +59,3 @@ jobs:
           if-no-files-found: error
           compression-level: 6
           retention-days: 7
-
-      - name: Опубликовать сайт бесплатно на Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site --project-name=vinturamarket --branch=main
