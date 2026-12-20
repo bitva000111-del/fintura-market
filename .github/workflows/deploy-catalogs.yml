@@ -1,0 +1,69 @@
+name: Собрать и опубликовать оба каталога
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/**"
+      - "site/**"
+      - ".github/workflows/deploy-catalogs.yml"
+  schedule:
+    - cron: "10 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Импортировать каталог Joom
+        env:
+          ADMITAD_FEED_URL: ${{ secrets.JOOM_ADMITAD_FEED_URL }}
+          SHARD_SIZE: "2500"
+        run: python scripts/import_joom.py
+
+      - name: Импортировать каталог ЛЭТУАЛЬ
+        env:
+          ADMITAD_FEED_URL: ${{ secrets.ADMITAD_FEED_URL }}
+          SHARD_SIZE: "2500"
+        run: python scripts/import_feed.py
+
+      - name: Проверить оба каталога, категории и поисковые индексы
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for store, folder in [("Joom", "joom-data"), ("ЛЭТУАЛЬ", "letu-data")]:
+              root = Path("site") / folder
+              manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+              index = json.loads((root / "search-index.json").read_text(encoding="utf-8"))
+              total = 0
+              for shard in manifest["shards"]:
+                  products = json.loads((root / shard["file"]).read_text(encoding="utf-8"))
+                  total += len(products)
+              categories = manifest.get("categories", [])
+              named_categories = [c for c in categories if c["name"] != "Другое"]
+              assert total == manifest["product_count"] and total > 0, f"{store}: неверное число товаров"
+              assert len(named_categories) >= 2, f"{store}: категории не распознаны; публикация остановлена"
+              assert index, f"{store}: пустой поисковый индекс"
+              assert all((Path("site") / f"{folder}/{s['file']}").is_file() for s in manifest["shards"])
+              print(f"{store}: {total} товаров, {len(categories)} категорий, {len(index)} ключей поиска")
+          PY
+
+      - name: Опубликовать единый сайт с обоими каталогами
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=vinturamarket --branch=main
