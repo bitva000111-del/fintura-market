@@ -108,6 +108,17 @@ manifest = {
 buffer = []
 seen = 0
 shard_no = 0
+search_index = {}
+
+def add_to_search_index(items, number):
+    for item in items:
+        text_value = (item.get("name", "") + " " + item.get("brand", "")).lower()
+        words = re.findall(r"[0-9a-zа-яё]+", text_value)
+        for word in set(words):
+            for size in (2, 3, 4):
+                if len(word) >= size:
+                    prefix = word[:size]
+                    search_index.setdefault(prefix, set()).add(number)
 
 def write_shard(items, number):
     filename = f"products-{number:05d}.json"
@@ -117,6 +128,7 @@ def write_shard(items, number):
         encoding="utf-8"
     )
     manifest["shards"].append({"file": filename, "count": len(items), "bytes": path.stat().st_size})
+    add_to_search_index(items, number)
 
 try:
     with urllib.request.urlopen(request, timeout=180) as response:
@@ -160,5 +172,11 @@ manifest["product_count"] = seen
     json.dumps(manifest, ensure_ascii=False, indent=2),
     encoding="utf-8"
 )
+(OUT / "search-index.json").write_text(
+    json.dumps({key: sorted(value) for key, value in search_index.items()},
+               ensure_ascii=False, separators=(",", ":")),
+    encoding="utf-8"
+)
 print(f"Catalog parsed: {seen} products in {len(manifest['shards'])} shards")
+print(f"Search index keys: {len(search_index)}")
 print(f"Static catalog output: {OUT}")
