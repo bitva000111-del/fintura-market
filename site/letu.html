@@ -20,9 +20,9 @@ footer{text-align:center;padding:35px;color:#888}
 </style>
 </head>
 <body>
-<header><a class="brand" href="../index.html">ФИНТУРА <span>МАРКЕТ</span></a><a href="../stores.html">Бренды</a></header>
+<header><a class="brand" href="index.html">ФИНТУРА <span>МАРКЕТ</span></a><a href="stores.html">Бренды</a></header>
 <main>
-<a class="back" href="../stores.html">← Назад к брендам</a>
+<a class="back" href="stores.html">← Назад к брендам</a>
 <h1>Каталог ЛЭТУАЛЬ</h1>
 <p class="lead">Найдите товар по названию или бренду среди всего каталога.</p>
 <input id="search" class="search" type="search" placeholder="Например: Dior Sauvage, тушь, крем..." autocomplete="off">
@@ -90,7 +90,7 @@ async function search(){
   if(my!==requestNo)return;
   const terms=words(q), found=[];
   for(const group of groups) for(const p of group){
-   const hay=words((p.name||'')+' '+(p.brand||'')+' '+(p.description||'')).join(' ');
+   const hay=words((p.name||'')+' '+(p.brand||'')).join(' ');
    if(terms.every(t=>hay.includes(t))) found.push(p);
   }
   found.sort((a,b)=>Number(b.available)-Number(a.available));
