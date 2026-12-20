@@ -81,10 +81,27 @@ def normalize(node, category_lookup):
     old_price = as_price(first(raw, "oldprice", "old_price", "price_old"))
     available_raw = first(raw, "@available", "available", "availability")
     available = as_bool(available_raw) if available_raw else True
-    category_raw = first(raw, "category", "category_name", "categoryname", "category_path", "categorypath", "categories", "product_type")
-    if isinstance(raw.get("category"), dict):
-        category_raw = first(raw["category"], "name", "title", "#text", "value") or category_raw
-    category = re.sub(r"\s+", " ", category_raw).strip(" />|")
+    category_raw = first(raw, "category_name", "categoryname", "category_path", "categorypath", "product_type")
+    category_node = raw.get("category")
+    category_id = first(raw, "categoryid", "category_id", "category_ids")
+    if isinstance(category_node, dict):
+        category_raw = first(category_node, "name", "title", "#text", "value") or category_raw
+        category_id = category_id or first(category_node, "@id", "id", "categoryid", "category_id")
+    elif isinstance(category_node, list):
+        for candidate in category_node:
+            if isinstance(candidate, dict):
+                category_raw = category_raw or first(candidate, "name", "title", "#text", "value")
+                category_id = category_id or first(candidate, "@id", "id", "categoryid", "category_id")
+            elif candidate:
+                category_raw = category_raw or str(candidate).strip()
+    elif category_node:
+        category_raw = str(category_node).strip()
+    # Many feeds store only a category ID on each product. Resolve it
+    # using the dictionary collected from the feed's <category id="..."> nodes.
+    category_key = category_id or category_raw
+    if category_key and category_key in category_lookup:
+        category_raw = category_lookup[category_key]
+    category = re.sub(r"\\s+", " ", category_raw).strip(" />|")
     if not name or not link:
         return None
     return {
