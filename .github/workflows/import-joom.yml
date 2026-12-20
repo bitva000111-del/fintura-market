@@ -1,0 +1,51 @@
+name: Импорт каталога Joom
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Скачать XML и разбить каталог на части
+        env:
+          ADMITAD_FEED_URL: ${{ secrets.JOOM_ADMITAD_FEED_URL }}
+          SHARD_SIZE: "2500"
+        run: python scripts/import_joom.py
+      - name: Проверить полноту каталога
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("site/joom-data")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          total = sum(len(json.loads((root / shard["file"]).read_text(encoding="utf-8"))) for shard in manifest["shards"])
+          assert total == manifest["product_count"], (total, manifest["product_count"])
+          assert total > 0, "Каталог Joom пуст"
+          print(f"Проверка пройдена: {total} товаров")
+          PY
+      - name: Сохранить готовый каталог
+        uses: actions/upload-artifact@v4
+        with:
+          name: joom-static-catalog
+          path: site/joom-data/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Опубликовать сайт на Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=vinturamarket --branch=main
