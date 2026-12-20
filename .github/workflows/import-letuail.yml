@@ -40,6 +40,22 @@ jobs:
           print(f"Проверка пройдена: {total} товаров, частей: {len(manifest['shards'])}")
           PY
 
+      - name: Проверить страницы сайта перед публикацией
+        run: |
+          test -s site/index.html
+          test -s site/stores.html
+          test -s site/styles.css
+          test -s site/letu.html
+          test -s site/letu-data/manifest.json
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("site/stores.html").read_text(encoding="utf-8")
+          for name in ["Joom", "AliExpress", "Здравсити", "Буквоед", "ЛЭТУАЛЬ", "JustFood"]:
+              assert name in html, f"Не найдена карточка: {name}"
+          assert 'href="letu.html"' in html
+          print("Все шесть карточек и страница каталога на месте.")
+          PY
+
       - name: Сохранить готовые части каталога
         uses: actions/upload-artifact@v4
         with:
@@ -48,3 +64,10 @@ jobs:
           if-no-files-found: error
           compression-level: 6
           retention-days: 7
+
+      - name: Опубликовать сайт бесплатно на Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=vinturamarket-bhx --branch=main
