@@ -47,11 +47,12 @@ body{background:#fffaf9;color:var(--ink)}
 .shop-product small{font-size:8px;color:#9b536d}
 .shop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:8px;color:#8d7a82}
 .shop-foot strong{padding:5px 9px;border-radius:999px;background:#b72c58;color:white;font-size:8px}
+.store-preview{position:absolute;z-index:4;right:18px;bottom:34px;width:min(330px,68%);padding:13px 15px 14px;background:#fff;border:1px solid #f0dce4;border-radius:17px;box-shadow:0 18px 48px #69223c30;color:#35232c;transform:rotate(-2deg)}.preview-top{display:flex;align-items:center;gap:4px;padding-bottom:9px;border-bottom:1px solid #f3e8ec;font-size:10px;color:#a18a94}.preview-top b{margin-left:auto;color:#35232c;font-size:10px;letter-spacing:.7px}.preview-top i{color:#b72c58;font-style:normal}.preview-dot{width:5px;height:5px;border-radius:50%;background:#e8c2d0}.preview-heading{font-size:16px;font-weight:800;margin:9px 0 7px}.preview-search{border:1px solid #eee1e6;border-radius:7px;padding:7px 9px;color:#9b8991;font-size:10px}.preview-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}.preview-items>div{text-align:center}.preview-product{height:44px;border-radius:8px;display:grid;place-items:center;font-size:23px;color:#9b3658;background:#f9e7ed}.preview-product.style{background:#f4e8df;color:#8e634c}.preview-product.home{background:#eee9f2;color:#786185}.preview-items small{display:block;font-size:9px;color:#75666e;margin-top:3px}.preview-bottom{border-top:1px solid #f3e8ec;padding-top:8px;display:flex;flex-direction:column;gap:5px;font-size:9px;color:#8c7580}.preview-bottom strong{color:#b72c58;font-size:10px}.floating-tag{bottom:18px;left:18px;right:auto;transform:rotate(2deg);font-size:12px;padding:10px 13px}.floating-tag span{font-size:10px}
 .floating-tag{position:absolute;z-index:3;right:-10px;bottom:34px;background:#fff;padding:14px 18px;border-radius:18px;box-shadow:0 12px 35px #69223c24;color:#6e3349;font-weight:700;font-size:13px;transform:rotate(3deg)}
 .floating-tag span{display:block;color:#9b7a87;font-size:11px;font-weight:400;margin-top:3px}
 footer{background:#21151c;color:#c9b9c1;padding:26px}
-@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:48px;gap:34px}.hero-copy{max-width:650px}.art-panel{min-height:430px}.floating-tag{right:12px}}
-@media(max-width:520px){.top{padding:14px 18px}.top nav a:not(.nav-cta){display:none}.hero{padding:40px 18px 52px}.hero h1{font-size:48px;letter-spacing:-1.8px}.intro{font-size:16px}.hero-actions a{width:100%;text-align:center;justify-content:center}.art-panel{min-height:430px;border-radius:24px}.shop-window{width:88%;bottom:44px;padding:9px}.shop-product{padding:5px 3px}.shop-thumb{height:30px}.art-label{left:15px;top:15px}.floating-tag{right:7px;bottom:18px}}
+@media(max-width:850px){.store-preview{right:15px;bottom:22px;width:300px}.floating-tag{left:12px;bottom:12px}.hero{grid-template-columns:1fr;padding-top:48px;gap:34px}.hero-copy{max-width:650px}.art-panel{min-height:430px}.floating-tag{right:12px}}
+@media(max-width:520px){.store-preview{width:245px;right:9px;bottom:16px;padding:10px 11px}.preview-product{height:34px}.preview-heading{font-size:14px}.floating-tag{left:8px;bottom:8px;font-size:10px;padding:8px 10px}.top{padding:14px 18px}.top nav a:not(.nav-cta){display:none}.hero{padding:40px 18px 52px}.hero h1{font-size:48px;letter-spacing:-1.8px}.intro{font-size:16px}.hero-actions a{width:100%;text-align:center;justify-content:center}.art-panel{min-height:430px;border-radius:24px}.shop-window{width:88%;bottom:44px;padding:9px}.shop-product{padding:5px 3px}.shop-thumb{height:30px}.art-label{left:15px;top:15px}.floating-tag{right:7px;bottom:18px}}
 @media(prefers-reduced-motion:reduce){.primary{transition:none}}
 </style>
 </head>
@@ -124,6 +125,13 @@ footer{background:#21151c;color:#c9b9c1;padding:26px}
 <div class="shop-product"><div class="shop-thumb">♡</div><b>Подарки</b><small>выбрать своё</small></div>
 </div>
 <div class="shop-foot"><span>Твои покупки — в одном месте</span><strong>ВЫБРАТЬ ТОВАРЫ →</strong></div>
+</div>
+<div class="store-preview" aria-label="Пример сайта ФИНТУРА МАРКЕТ на экране">
+<div class="preview-top"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><b>ФИНТУРА <i>МАРКЕТ</i></b></div>
+<div class="preview-heading">Покупают здесь</div>
+<div class="preview-search">⌕ &nbsp; Найти товары и бренды...</div>
+<div class="preview-items"><div><span class="preview-product beauty">✿</span><small>Красота</small></div><div><span class="preview-product style">♢</span><small>Стиль</small></div><div><span class="preview-product home">⌂</span><small>Для дома</small></div></div>
+<div class="preview-bottom"><span>Joom · ЛЭТУАЛЬ · ещё магазины</span><strong>Выбрать покупки →</strong></div>
 </div>
 <div class="floating-tag">✨ Находки, которые радуют<span>Выбирай с удовольствием</span></div>
 </div>
