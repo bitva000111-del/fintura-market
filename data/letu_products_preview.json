@@ -1,0 +1,37 @@
+{
+  "store": "ЛЭТУАЛЬ",
+  "currency": "RUB",
+  "note": "Тестовая выборка из рабочего XML-фида. Наличие и цены могут изменяться.",
+  "products": [
+    {
+      "id": "168800593",
+      "name": "LUMENE Компактная тональная пудра Blur Longwear Powder Foundation SPF 15 10",
+      "brand": "LUMENE",
+      "price": 2011,
+      "old_price": 2514,
+      "image": "https://www.letu.ru/common/img/pim/2024/12/GT_76e50903-8089-4acd-8023-a96f7ebb43d6.png",
+      "url": "https://gndrz.com/g/df78170859b77fd7cf9e29547bf01b/?erid=F7NfYUJRWmqqH7m5M1NK&f_id=25601&ulp=https%3A%2F%2Fwww.letu.ru%2Fproduct%2Flumene-kompaktnaya-tonalnaya-pudra-blur-longwear-powder-foundation-spf-15%2F153400490%2Fsku%2F168800593",
+      "available": true
+    },
+    {
+      "id": "168801390",
+      "name": "BVLGARI Парфюмерная вода Man Wood Essence 100",
+      "brand": "BVLGARI",
+      "price": 9798,
+      "old_price": 12248,
+      "image": "https://www.letu.ru/common/img/pim/2024/12/GT_33ba3a00-ebed-4a59-b3ca-8ba81b89c80b.jpg",
+      "url": "https://gndrz.com/g/df78170859b77fd7cf9e29547bf01b/?erid=F7NfYUJRWmqqH7m5M1NK&f_id=25601&ulp=https%3A%2F%2Fwww.letu.ru%2Fproduct%2Fbvlgari-parfyumernaya-voda-man-wood-essence%2F153401030%2Fsku%2F168801390",
+      "available": true
+    },
+    {
+      "id": "122000198",
+      "name": "GA-DE Блеск для губ CRYSTAL LIGHTS",
+      "brand": "GA-DE",
+      "price": 1783,
+      "old_price": 2149,
+      "image": "https://www.letu.ru/common/img/pim/2025/07/GT_9cbd575a-37f1-41dc-88e4-fb0711d8c651.jpg",
+      "url": "https://gndrz.com/g/df78170859b77fd7cf9e29547bf01b/?erid=F7NfYUJRWmqqH7m5M1NK&f_id=25601&ulp=https%3A%2F%2Fwww.letu.ru%2Fproduct%2Fga-de-blesk-dlya-gub-crystal-lights%2F106800042%2Fsku%2F122000198",
+      "available": true
+    }
+  ]
+}
