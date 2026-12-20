@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Download and normalize a partner XML feed without exposing its URL."""
+"""Stream a partner XML feed into small static JSON shards."""
 import json
 import os
+import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -11,26 +12,22 @@ FEED_URL = os.environ.get("ADMITAD_FEED_URL")
 if not FEED_URL:
     raise SystemExit("Missing ADMITAD_FEED_URL secret")
 
-request = urllib.request.Request(
-    FEED_URL,
-    headers={"User-Agent": "FinturaMarketFeedImporter/1.0"}
-)
-with urllib.request.urlopen(request, timeout=120) as response:
-    payload = response.read()
-
-try:
-    root = ET.fromstring(payload)
-except ET.ParseError as exc:
-    raise SystemExit(f"Feed is not valid XML: {exc}")
+OUT = Path("site/letu-data")
+SHARD_SIZE = int(os.environ.get("SHARD_SIZE", "2500"))
+if SHARD_SIZE < 100 or SHARD_SIZE > 10000:
+    raise SystemExit("SHARD_SIZE must be between 100 and 10000")
 
 def local_name(tag):
     return tag.rsplit("}", 1)[-1].lower()
 
-def node_to_dict(node):
+def node_value(node):
+    children = list(node)
+    if not children:
+        return (node.text or "").strip()
     result = {}
-    for child in list(node):
+    for child in children:
         key = local_name(child.tag)
-        value = node_to_dict(child) if list(child) else (child.text or "").strip()
+        value = node_value(child)
         if key in result:
             if not isinstance(result[key], list):
                 result[key] = [result[key]]
@@ -38,34 +35,118 @@ def node_to_dict(node):
         else:
             result[key] = value
     for key, value in node.attrib.items():
-        result.setdefault("@" + key, value)
-    if not result and node.text:
-        return node.text.strip()
+        result.setdefault("@" + key.lower(), value)
     return result
 
-# Find repeated product-like elements. YML commonly uses <offer>;
-# other XML feeds often use <item> or <product>.
-product_nodes = [
-    node for node in root.iter()
-    if local_name(node.tag) in {"offer", "item", "product"}
-]
-if not product_nodes:
-    # Preserve the feed structure so we can inspect its actual schema
-    # before writing a store-specific mapper.
-    products = [{"_feed_root": node_to_dict(root)}]
-else:
-    products = [node_to_dict(node) for node in product_nodes]
+def first(mapping, *names):
+    for name in names:
+        value = mapping.get(name)
+        if isinstance(value, list):
+            value = next((v for v in value if v not in (None, "")), None)
+        if isinstance(value, dict):
+            value = value.get("#text") or value.get("value")
+        if value not in (None, ""):
+            return str(value).strip()
+    return ""
 
-Path("data").mkdir(exist_ok=True)
-output = {
+def as_price(value):
+    if not value:
+        return None
+    cleaned = re.sub(r"[^0-9,.-]", "", str(value)).replace(",", ".")
+    try:
+        return float(cleaned) if "." in cleaned else int(cleaned)
+    except ValueError:
+        return None
+
+def as_bool(value):
+    return str(value).strip().lower() not in {"false", "0", "no", "нет", "off"}
+
+def normalize(node):
+    raw = node_value(node)
+    if not isinstance(raw, dict):
+        raw = {}
+    product_id = first(raw, "@id", "id", "offer_id", "sku")
+    name = first(raw, "name", "title", "model")
+    brand = first(raw, "vendor", "brand", "manufacturer")
+    description = first(raw, "description", "comment")
+    image = first(raw, "picture", "image", "img")
+    if not image:
+        image = first(raw, "pictures")
+    link = first(raw, "url", "link", "affiliate_url", "deeplink")
+    price = as_price(first(raw, "price", "price_amount", "sale_price"))
+    old_price = as_price(first(raw, "oldprice", "old_price", "price_old"))
+    available_raw = first(raw, "@available", "available", "availability")
+    available = as_bool(available_raw) if available_raw else True
+    if not name or not link:
+        return None
+    return {
+        "id": product_id or "",
+        "name": name,
+        "brand": brand,
+        "description": description,
+        "price": price,
+        "old_price": old_price,
+        "image": image,
+        "url": link,
+        "available": available,
+    }
+
+request = urllib.request.Request(
+    FEED_URL, headers={"User-Agent": "FinturaMarketFeedImporter/2.0"}
+)
+OUT.mkdir(parents=True, exist_ok=True)
+for old_file in OUT.glob("products-*.json"):
+    old_file.unlink()
+manifest = {
     "store": "ЛЭТУАЛЬ",
-    "source_format": "xml",
-    "product_count": len(product_nodes),
-    "products": products
+    "currency": "RUB",
+    "generated_at": None,
+    "product_count": 0,
+    "shard_size": SHARD_SIZE,
+    "shards": [],
 }
-Path("data/letu_products.json").write_text(
-    json.dumps(output, ensure_ascii=False, separators=(",", ":")),
+buffer = []
+seen = 0
+shard_no = 0
+
+def write_shard(items, number):
+    filename = f"products-{number:05d}.json"
+    path = OUT / filename
+    path.write_text(
+        json.dumps(items, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8"
+    )
+    manifest["shards"].append({"file": filename, "count": len(items), "bytes": path.stat().st_size})
+
+try:
+    with urllib.request.urlopen(request, timeout=180) as response:
+        # iterparse keeps memory bounded; each product node is cleared after use.
+        for event, elem in ET.iterparse(response, events=("end",)):
+            if local_name(elem.tag) in {"offer", "item", "product"}:
+                item = normalize(elem)
+                if item:
+                    buffer.append(item)
+                    seen += 1
+                elem.clear()
+                if len(buffer) >= SHARD_SIZE:
+                    write_shard(buffer, shard_no)
+                    shard_no += 1
+                    buffer = []
+except ET.ParseError as exc:
+    raise SystemExit(f"Feed is not valid XML: {exc}")
+
+if buffer:
+    write_shard(buffer, shard_no)
+
+if seen == 0:
+    raise SystemExit("No usable products found: check XML product fields before publishing")
+
+from datetime import datetime, timezone
+manifest["generated_at"] = datetime.now(timezone.utc).isoformat()
+manifest["product_count"] = seen
+(OUT / "manifest.json").write_text(
+    json.dumps(manifest, ensure_ascii=False, indent=2),
     encoding="utf-8"
 )
-print(f"XML parsed successfully; product-like nodes: {len(product_nodes)}")
-print("Output: data/letu_products.json")
+print(f"Catalog parsed: {seen} products in {len(manifest['shards'])} shards")
+print(f"Static catalog output: {OUT}")
