@@ -11,7 +11,7 @@ header a{color:#fff;text-decoration:none}.brand{font-weight:800;letter-spacing:1
 main{max-width:1120px;margin:32px auto;padding:0 20px}.back{color:#72505e;text-decoration:none}
 h1{font-size:clamp(28px,5vw,42px);margin:18px 0 6px}.lead{color:#716b6d;margin:0 0 24px}
 .search{width:100%;padding:17px 18px;border:1px solid #d8d1d3;border-radius:12px;font-size:17px;background:#fff;outline-color:#a64e70}
-.status{color:#716b6d;margin:14px 2px;min-height:24px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.categories{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}.category{border:1px solid #ded5d8;background:#fff;color:#51434a;padding:9px 14px;border-radius:999px;cursor:pointer;font:inherit}.category.active{background:#282126;color:#fff;border-color:#282126}.category small{opacity:.72;margin-left:5px}.status{color:#716b6d;margin:14px 2px;min-height:24px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
 .card{background:#fff;border:1px solid #ece7e8;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .card img{width:100%;height:220px;object-fit:contain;background:#fff;padding:12px}.info{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .vendor{font-size:12px;letter-spacing:1px;color:#8a596c;font-weight:700}.name{font-size:16px;margin:0;line-height:1.35}.prices{display:flex;gap:10px;align-items:center}.price{font-weight:700;font-size:18px}.old{color:#999;text-decoration:line-through;font-size:14px}
@@ -24,7 +24,8 @@ footer{text-align:center;padding:35px;color:#888}
 <main>
 <a class="back" href="stores.html">← Назад к брендам</a>
 <h1>Каталог Joom</h1>
-<p class="lead">Найдите товар по названию или бренду среди всего каталога.</p>
+<p class="lead">Выберите категорию этого магазина или найдите товар по названию и бренду.</p>
+<div id="categories" class="categories" aria-label="Категории этого магазина"></div>
 <input id="search" class="search" type="search" placeholder="Например: Dior Sauvage, тушь, крем..." autocomplete="off">
 <div id="status" class="status" aria-live="polite">Подготавливаем каталог…</div>
 <section id="products" class="grid" aria-label="Результаты поиска"></section>
@@ -35,6 +36,8 @@ const BASE = './joom-data/';
 const input = document.getElementById('search');
 const statusEl = document.getElementById('status');
 const grid = document.getElementById('products');
+const categoryBar = document.getElementById('categories');
+let selectedCategory = null;
 let manifest, indexMap, timer, requestNo=0;
 const cache = new Map();
 const norm = s => s.toLocaleLowerCase('ru').replace(/ё/g,'е');
@@ -44,8 +47,23 @@ async function init(){
   const [m,i]=await Promise.all([fetch(BASE+'manifest.json'),fetch(BASE+'search-index.json')]);
   if(!m.ok||!i.ok) throw new Error('Файлы каталога пока недоступны');
   manifest=await m.json(); indexMap=await i.json();
-  statusEl.textContent='В каталоге '+manifest.product_count.toLocaleString('ru-RU')+' товаров. Введите название или бренд.';
+  renderCategories();
+  statusEl.textContent='В каталоге '+manifest.product_count.toLocaleString('ru-RU')+' товаров. Выберите категорию или введите запрос.';
  }catch(e){statusEl.textContent='Не удалось загрузить каталог. Попробуйте обновить страницу.';}
+}
+function renderCategories(){
+ categoryBar.replaceChildren();
+ const all=document.createElement('button');all.className='category active';all.textContent='Все категории';all.addEventListener('click',()=>selectCategory(null));categoryBar.append(all);
+ for(const item of (manifest.categories||[])){
+  const button=document.createElement('button');button.className='category';button.textContent=item.name;
+  const count=document.createElement('small');count.textContent=item.count.toLocaleString('ru-RU');button.append(count);
+  button.addEventListener('click',()=>selectCategory(item.name));categoryBar.append(button);
+ }
+}
+function selectCategory(name){
+ selectedCategory=name;
+ [...categoryBar.children].forEach((button,index)=>{button.classList.toggle('active',name===null?index===0:button.textContent.startsWith(name));});
+ search();
 }
 function candidateShards(query){
  const terms=[...new Set(words(query))];
@@ -80,8 +98,9 @@ function makeCard(p){
 async function search(){
  const my=++requestNo, q=input.value.trim();
  grid.replaceChildren();
- if(!q){statusEl.textContent='Введите название или бренд, чтобы найти товар среди всего каталога.';return;}
- const candidates=candidateShards(q);
+ if(!q&&!selectedCategory){statusEl.textContent='Выберите категорию или введите название товара.';return;}
+ let candidates=q?candidateShards(q):(manifest.categories.find(c=>c.name===selectedCategory)?.shards||[]);
+ if(selectedCategory){const allowed=new Set(manifest.categories.find(c=>c.name===selectedCategory)?.shards||[]);candidates=(candidates||[]).filter(n=>allowed.has(n));}
  if(candidates===null){statusEl.textContent='Введите хотя бы две буквы.';return;}
  if(!candidates.length){statusEl.textContent='По этому запросу ничего не найдено.';return;}
  statusEl.textContent='Ищем по каталогу…';
@@ -90,8 +109,8 @@ async function search(){
   if(my!==requestNo)return;
   const terms=words(q), found=[];
   for(const group of groups) for(const p of group){
-   const hay=words((p.name||'')+' '+(p.brand||'')).join(' ');
-   if(terms.every(t=>hay.includes(t))) found.push(p);
+   const hay=words((p.name||'')+' '+(p.brand||'')+' '+(p.category||'')).join(' ');
+   if((!selectedCategory||p.category===selectedCategory)&&terms.every(t=>hay.includes(t))) found.push(p);
   }
   found.sort((a,b)=>Number(b.available)-Number(a.available));
   const shown=found.slice(0,60);

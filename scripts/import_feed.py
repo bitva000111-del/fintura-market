@@ -77,6 +77,10 @@ def normalize(node):
     old_price = as_price(first(raw, "oldprice", "old_price", "price_old"))
     available_raw = first(raw, "@available", "available", "availability")
     available = as_bool(available_raw) if available_raw else True
+    category_raw = first(raw, "category", "category_name", "categoryname", "category_path", "categorypath", "categories", "product_type")
+    if isinstance(raw.get("category"), dict):
+        category_raw = first(raw["category"], "name", "title", "#text", "value") or category_raw
+    category = re.sub(r"\s+", " ", category_raw).strip(" />|")
     if not name or not link:
         return None
     return {
@@ -89,6 +93,7 @@ def normalize(node):
         "image": image,
         "url": link,
         "available": available,
+        "category": category or "Другое",
     }
 
 request = urllib.request.Request(
@@ -104,6 +109,7 @@ manifest = {
     "product_count": 0,
     "shard_size": SHARD_SIZE,
     "shards": [],
+    "categories": {},
 }
 buffer = []
 seen = 0
@@ -112,7 +118,7 @@ search_index = {}
 
 def add_to_search_index(items, number):
     for item in items:
-        text_value = (item.get("name", "") + " " + item.get("brand", "")).lower()
+        text_value = (item.get("name", "") + " " + item.get("brand", "") + " " + item.get("category", "")).lower()
         words = re.findall(r"[0-9a-zа-яё]+", text_value)
         for word in set(words):
             for size in (2, 3, 4):
@@ -128,6 +134,12 @@ def write_shard(items, number):
         encoding="utf-8"
     )
     manifest["shards"].append({"file": filename, "count": len(items), "bytes": path.stat().st_size})
+    for item in items:
+        category = item.get("category") or "Другое"
+        entry = manifest["categories"].setdefault(category, {"count": 0, "shards": []})
+        entry["count"] += 1
+        if number not in entry["shards"]:
+            entry["shards"].append(number)
     add_to_search_index(items, number)
 
 try:
@@ -168,6 +180,7 @@ if seen == 0:
 from datetime import datetime, timezone
 manifest["generated_at"] = datetime.now(timezone.utc).isoformat()
 manifest["product_count"] = seen
+manifest["categories"] = [{"name": name, "count": data["count"], "shards": sorted(data["shards"])} for name, data in sorted(manifest["categories"].items(), key=lambda pair: pair[0].casefold())]
 (OUT / "manifest.json").write_text(
     json.dumps(manifest, ensure_ascii=False, indent=2),
     encoding="utf-8"

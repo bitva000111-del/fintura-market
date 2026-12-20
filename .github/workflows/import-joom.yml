@@ -2,6 +2,12 @@ name: Импорт каталога Joom
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/import_feed.py"
+      - "scripts/import_joom.py"
+      - "site/joom.html"
+      - ".github/workflows/import-joom.yml"
   schedule:
     - cron: "41 3 * * *"
 
