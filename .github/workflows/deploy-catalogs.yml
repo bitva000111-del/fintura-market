@@ -56,9 +56,10 @@ jobs:
               named_categories = [c for c in categories if c["name"] != "Другое"]
               assert total == manifest["product_count"] and total > 0, f"{store}: неверное число товаров"
               assert len(named_categories) >= 2, f"{store}: категории не распознаны; публикация остановлена"
+              assert len(categories) <= 20, f"{store}: слишком много категорий ({len(categories)})"
               assert index, f"{store}: пустой поисковый индекс"
               assert all((Path("site") / f"{folder}/{s['file']}").is_file() for s in manifest["shards"])
-              print(f"{store}: {total} товаров, {len(categories)} категорий, {len(index)} ключей поиска")
+              print(f"{store}: {total} товаров, {len(categories)} категорий: {', '.join(c['name'] for c in categories)}; {len(index)} ключей поиска")
           PY
 
       - name: Опубликовать единый сайт с обоими каталогами
