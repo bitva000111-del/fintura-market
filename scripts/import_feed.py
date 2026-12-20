@@ -129,7 +129,8 @@ try:
                 continue
             tag = local_name(elem.tag)
             has_product_ancestor = any(local_name(parent.tag) in product_tags for parent in stack[:-1])
-            if tag in product_tags and not has_product_ancestor:
+            is_product_record = tag in product_tags and not has_product_ancestor
+            if is_product_record:
                 item = normalize(elem)
                 if item:
                     buffer.append(item)
@@ -138,7 +139,7 @@ try:
                     write_shard(buffer, shard_no)
                     shard_no += 1
                     buffer = []
-            if tag in product_tags:
+            if is_product_record:
                 if len(stack) > 1:
                     stack[-2].remove(elem)
                 elem.clear()
