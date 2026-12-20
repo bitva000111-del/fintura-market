@@ -34,11 +34,24 @@ body{background:#fffaf9;color:var(--ink)}
 .art-spark{position:absolute;z-index:2;color:#fff;font-size:30px}
 .art-spark.one{right:25px;top:95px}.art-spark.two{left:28px;bottom:105px;font-size:22px}
 .art-panel svg{position:absolute;inset:auto 0 0;width:100%;height:100%;z-index:1}
+.shop-window{position:absolute;z-index:4;left:50%;bottom:48px;transform:translateX(-50%);width:min(76%,470px);padding:12px 14px 14px;border:5px solid #392631;border-bottom-width:10px;border-radius:15px 15px 10px 10px;background:#fffdfc;box-shadow:0 18px 38px #56203945;color:#35232c}
+.shop-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid #f0e5e9;font-size:10px;font-weight:900;letter-spacing:.7px;color:#8f2349}
+.shop-head span:last-child{font-size:9px;font-weight:600;letter-spacing:0;color:#9b8990}
+.shop-search{margin:9px 0;padding:7px 10px;border-radius:7px;background:#f8f0f3;color:#9b8990;font-size:9px}
+.shop-products{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shop-product{min-width:0;padding:7px 5px;border:1px solid #f0e6ea;border-radius:8px;text-align:center}
+.shop-thumb{height:38px;border-radius:6px;display:grid;place-items:center;background:#f8e5eb;color:#a52c56;font-size:21px}
+.shop-product:nth-child(2) .shop-thumb{background:#f5eee4;color:#987044}
+.shop-product:nth-child(3) .shop-thumb{background:#e9e9f4;color:#625b9b}
+.shop-product b{display:block;margin-top:5px;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-product small{font-size:8px;color:#9b536d}
+.shop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:8px;color:#8d7a82}
+.shop-foot strong{padding:5px 9px;border-radius:999px;background:#b72c58;color:white;font-size:8px}
 .floating-tag{position:absolute;z-index:3;right:-10px;bottom:34px;background:#fff;padding:14px 18px;border-radius:18px;box-shadow:0 12px 35px #69223c24;color:#6e3349;font-weight:700;font-size:13px;transform:rotate(3deg)}
 .floating-tag span{display:block;color:#9b7a87;font-size:11px;font-weight:400;margin-top:3px}
 footer{background:#21151c;color:#c9b9c1;padding:26px}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:48px;gap:34px}.hero-copy{max-width:650px}.art-panel{min-height:430px}.floating-tag{right:12px}}
-@media(max-width:520px){.top{padding:14px 18px}.top nav a:not(.nav-cta){display:none}.hero{padding:40px 18px 52px}.hero h1{font-size:48px;letter-spacing:-1.8px}.intro{font-size:16px}.hero-actions a{width:100%;text-align:center;justify-content:center}.art-panel{min-height:360px;border-radius:24px}.art-label{left:15px;top:15px}.floating-tag{right:7px;bottom:18px}}
+@media(max-width:520px){.top{padding:14px 18px}.top nav a:not(.nav-cta){display:none}.hero{padding:40px 18px 52px}.hero h1{font-size:48px;letter-spacing:-1.8px}.intro{font-size:16px}.hero-actions a{width:100%;text-align:center;justify-content:center}.art-panel{min-height:430px;border-radius:24px}.shop-window{width:88%;bottom:44px;padding:9px}.shop-product{padding:5px 3px}.shop-thumb{height:30px}.art-label{left:15px;top:15px}.floating-tag{right:7px;bottom:18px}}
 @media(prefers-reduced-motion:reduce){.primary{transition:none}}
 </style>
 </head>
@@ -102,6 +115,16 @@ footer{background:#21151c;color:#c9b9c1;padding:26px}
 <!-- right bag -->
 <path d="M617 432H702L714 550H610Z" fill="#fff0e7"/><path d="M638 432Q638 397 660 397Q684 397 682 432" fill="none" stroke="#a73b5e" stroke-width="7"/><path d="M642 481H686" stroke="#c34a70" stroke-width="5" stroke-linecap="round"/>
 </svg>
+<div class="shop-window" aria-label="Макет сайта ФИНТУРА МАРКЕТ с товарами">
+<div class="shop-head"><span>ФИНТУРА МАРКЕТ</span><span>МАГАЗИНЫ · КАТАЛОГ · ПОИСК</span></div>
+<div class="shop-search">⌕　Найти товары и бренды на ФИНТУРА МАРКЕТ</div>
+<div class="shop-products">
+<div class="shop-product"><div class="shop-thumb">✿</div><b>Красота и уход</b><small>открыть каталог</small></div>
+<div class="shop-product"><div class="shop-thumb">✧</div><b>Аксессуары</b><small>смотреть товары</small></div>
+<div class="shop-product"><div class="shop-thumb">♡</div><b>Подарки</b><small>выбрать своё</small></div>
+</div>
+<div class="shop-foot"><span>Твои покупки — в одном месте</span><strong>ВЫБРАТЬ ТОВАРЫ →</strong></div>
+</div>
 <div class="floating-tag">✨ Находки, которые радуют<span>Выбирай с удовольствием</span></div>
 </div>
 </section>
