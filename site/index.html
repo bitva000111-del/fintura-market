@@ -1,5 +1,111 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ФИНТУРА МАРКЕТ — каталог проверенных магазинов и товаров."><title>ФИНТУРА МАРКЕТ</title><link rel="stylesheet" href="styles.css"><style>.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.joy-link{background:#86556a}@media(max-width:520px){.hero-actions{width:100%}.hero-actions a{width:100%;text-align:center}}</style></head>
-<body><header class="top"><a class="logo" href="index.html">ФИНТУРА <span>МАРКЕТ</span></a><nav><a href="stores.html">Магазины</a></nav></header>
-<main class="hero"><p class="eyebrow">ПОКУПКИ С УДОБСТВОМ</p><h1>ФИНТУРА МАРКЕТ</h1><p class="intro">Подборка магазинов и каталог товаров в одном месте.</p><div class="hero-actions"><a class="primary" href="stores.html">Перейти к магазинам</a><a class="primary joy-link" href="radost.html">Порадовать близких</a></div></main>
-<footer>ФИНТУРА МАРКЕТ</footer></body></html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ФИНТУРА МАРКЕТ — выбирайте товары и магазины в одном месте.">
+<title>ФИНТУРА МАРКЕТ — покупки с настроением</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--wine:#7d173c;--berry:#b72c58;--rose:#f7dce5;--ink:#281d24}
+body{background:#fffaf9;color:var(--ink)}
+.top{background:#21151c;min-height:76px}
+.top nav{display:flex;gap:22px;align-items:center}
+.top nav a{color:#fff;text-decoration:none;font-weight:600}
+.top nav .nav-cta{background:#b72c58;padding:10px 16px;border-radius:999px}
+.hero{max-width:1180px;min-height:calc(100vh - 76px);padding:56px 24px 70px;display:grid;grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);gap:24px;align-items:center}
+.hero-copy{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border-radius:999px;background:#f8e6ec;color:#8b2348;letter-spacing:1.6px;font-size:11px}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#c43a66}
+.hero h1{font-size:clamp(42px,6.3vw,76px);letter-spacing:-2.8px;line-height:.98;margin:22px 0 18px;color:#2b1d25}
+.hero h1 span{color:var(--berry)}
+.intro{max-width:440px;color:#75666e;font-size:18px;line-height:1.65;margin:0 0 27px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.primary{background:var(--berry);border-radius:999px;padding:15px 23px;box-shadow:0 10px 25px #b72c5830;transition:transform .2s,box-shadow .2s}
+.primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px #b72c5840}
+.secondary{display:inline-flex;align-items:center;padding:14px 20px;border:1px solid #e8cbd5;border-radius:999px;color:#6d344a;text-decoration:none;font-weight:700}
+.hero-note{display:flex;align-items:center;gap:10px;margin-top:30px;color:#887780;font-size:13px}
+.hero-note strong{color:#6e2943}
+.hero-art{position:relative;min-width:0}
+.art-panel{position:relative;overflow:hidden;border-radius:34px;background:radial-gradient(circle at 75% 18%,#ffe8ef 0 14%,transparent 35%),linear-gradient(140deg,#f9dce5,#f4c8d7 55%,#e9aabe);min-height:520px;box-shadow:0 28px 70px #7d173c20}
+.art-panel:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:#fff8f4;right:-110px;top:-150px;opacity:.72}
+.art-panel:after{content:"";position:absolute;width:310px;height:310px;border-radius:50%;border:1px solid #fff9;left:-125px;bottom:-175px}
+.art-label{position:absolute;z-index:2;left:25px;top:24px;background:#fff9f3d9;color:#80304e;padding:10px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px}
+.art-spark{position:absolute;z-index:2;color:#fff;font-size:30px}
+.art-spark.one{right:25px;top:95px}.art-spark.two{left:28px;bottom:105px;font-size:22px}
+.art-panel svg{position:absolute;inset:auto 0 0;width:100%;height:100%;z-index:1}
+.floating-tag{position:absolute;z-index:3;right:-10px;bottom:34px;background:#fff;padding:14px 18px;border-radius:18px;box-shadow:0 12px 35px #69223c24;color:#6e3349;font-weight:700;font-size:13px;transform:rotate(3deg)}
+.floating-tag span{display:block;color:#9b7a87;font-size:11px;font-weight:400;margin-top:3px}
+footer{background:#21151c;color:#c9b9c1;padding:26px}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:48px;gap:34px}.hero-copy{max-width:650px}.art-panel{min-height:430px}.floating-tag{right:12px}}
+@media(max-width:520px){.top{padding:14px 18px}.top nav a:not(.nav-cta){display:none}.hero{padding:40px 18px 52px}.hero h1{font-size:48px;letter-spacing:-1.8px}.intro{font-size:16px}.hero-actions a{width:100%;text-align:center;justify-content:center}.art-panel{min-height:360px;border-radius:24px}.art-label{left:15px;top:15px}.floating-tag{right:7px;bottom:18px}}
+@media(prefers-reduced-motion:reduce){.primary{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="logo" href="index.html">ФИНТУРА <span>МАРКЕТ</span></a>
+<nav><a href="stores.html">Магазины</a><a class="nav-cta" href="stores.html">Начать покупки</a></nav>
+</header>
+<main class="hero">
+<section class="hero-copy">
+<p class="eyebrow">ПОКУПКИ С НАСТРОЕНИЕМ</p>
+<h1>Выбирай.<br><span>Влюбляйся.</span><br>Покупай.</h1>
+<p class="intro">Красивые находки, любимые бренды и тысячи товаров — всё для приятных покупок в одном месте.</p>
+<div class="hero-actions"><a class="primary" href="stores.html">Перейти к магазинам</a><a class="secondary" href="joom.html">Смотреть каталог Joom</a></div>
+<div class="hero-note"><strong>♥</strong> Твой стиль. Твои находки. Твоя ФИНТУРА.</div>
+</section>
+<section class="hero-art" aria-label="Девушки выбирают покупки в интернете">
+<div class="art-panel">
+<div class="art-label">ТВОЯ ПОРЦИЯ ВДОХНОВЕНИЯ</div><span class="art-spark one">✦</span><span class="art-spark two">✧</span>
+<svg viewBox="0 0 720 570" role="img" aria-label="Иллюстрация трёх подруг с покупками и смартфонами" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="370" cy="535" rx="310" ry="30" fill="#b95d7a" opacity=".18"/>
+<!-- left woman -->
+<path d="M75 570Q82 420 150 374Q203 342 265 385Q306 425 313 570Z" fill="#9e3157"/>
+<path d="M112 570Q105 466 149 410L216 414Q261 477 257 570Z" fill="#f3a5bd"/>
+<path d="M135 210Q111 133 171 89Q232 50 269 112Q292 162 256 260L233 328L127 301Z" fill="#39202b"/>
+<ellipse cx="202" cy="213" rx="67" ry="86" fill="#c98267"/>
+<path d="M136 190Q127 103 199 92Q273 91 276 173Q247 139 218 143Q182 153 136 190Z" fill="#39202b"/>
+<path d="M140 230Q110 291 153 329L174 282L166 235Z" fill="#39202b"/>
+<path d="M251 227Q282 275 246 322L226 280L237 230Z" fill="#39202b"/>
+<path d="M183 235Q202 249 221 234" fill="none" stroke="#8c3d42" stroke-width="4" stroke-linecap="round"/>
+<circle cx="180" cy="210" r="4" fill="#35202a"/><circle cx="224" cy="210" r="4" fill="#35202a"/>
+<path d="M181 257Q202 275 225 254" fill="none" stroke="#9e344c" stroke-width="5" stroke-linecap="round"/>
+<path d="M170 300L197 330L224 300" fill="#f5c2cf"/>
+<path d="M117 408Q160 379 211 409L235 570H104Z" fill="#e7a0b7"/>
+<!-- left shopping bag -->
+<path d="M52 435H139L151 550H43Z" fill="#fff1e9"/><path d="M74 435Q73 398 96 398Q119 398 117 435" fill="none" stroke="#a73b5e" stroke-width="7"/><path d="M77 481H116" stroke="#c34a70" stroke-width="5" stroke-linecap="round"/>
+<!-- center woman -->
+<path d="M246 570Q260 385 350 347Q443 330 494 408Q518 469 516 570Z" fill="#f8f1ec"/>
+<path d="M302 570Q300 450 344 394L431 394Q473 462 464 570Z" fill="#b52d59"/>
+<path d="M316 197Q304 102 374 69Q455 43 485 128Q502 207 460 291L435 354H326Z" fill="#7a342c"/>
+<ellipse cx="395" cy="204" rx="70" ry="91" fill="#e3ae8d"/>
+<path d="M324 191Q314 101 391 84Q466 83 472 169Q436 133 404 140Q366 145 324 191Z" fill="#7a342c"/>
+<path d="M328 215Q300 287 350 342L369 285L357 220Z" fill="#7a342c"/>
+<path d="M462 214Q491 286 445 344L425 285L437 218Z" fill="#7a342c"/>
+<circle cx="372" cy="205" r="4" fill="#402832"/><circle cx="420" cy="205" r="4" fill="#402832"/>
+<path d="M370 251Q397 270 424 249" fill="none" stroke="#a74752" stroke-width="5" stroke-linecap="round"/>
+<path d="M365 300L397 332L427 300" fill="#f8e2d9"/>
+<!-- center phone -->
+<g transform="rotate(-12 490 370)"><rect x="466" y="310" width="57" height="103" rx="12" fill="#392631"/><rect x="471" y="318" width="47" height="84" rx="7" fill="#f8dce6"/><circle cx="495" cy="407" r="3" fill="#f7e9ed"/></g>
+<!-- right woman -->
+<path d="M462 570Q474 420 553 374Q624 344 683 406Q710 456 718 570Z" fill="#6d334a"/>
+<path d="M507 570Q514 465 558 416L638 413Q682 476 679 570Z" fill="#f2d5bd"/>
+<path d="M526 200Q506 111 579 83Q655 63 690 140Q708 198 674 286L649 343H539Z" fill="#3c2923"/>
+<ellipse cx="605" cy="214" rx="67" ry="86" fill="#9b624c"/>
+<path d="M539 192Q536 108 604 97Q674 96 681 174Q648 145 614 145Q576 151 539 192Z" fill="#3c2923"/>
+<path d="M543 223Q514 282 554 337L574 280L566 222Z" fill="#3c2923"/>
+<path d="M668 221Q699 280 658 339L638 280L648 224Z" fill="#3c2923"/>
+<circle cx="580" cy="212" r="4" fill="#34232a"/><circle cx="626" cy="212" r="4" fill="#34232a"/>
+<path d="M579 255Q605 273 632 251" fill="none" stroke="#743a42" stroke-width="5" stroke-linecap="round"/>
+<path d="M573 301L605 332L635 300" fill="#f1d8cc"/>
+<!-- right bag -->
+<path d="M617 432H702L714 550H610Z" fill="#fff0e7"/><path d="M638 432Q638 397 660 397Q684 397 682 432" fill="none" stroke="#a73b5e" stroke-width="7"/><path d="M642 481H686" stroke="#c34a70" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<div class="floating-tag">✨ Находки, которые радуют<span>Выбирай с удовольствием</span></div>
+</div>
+</section>
+</main>
+<footer>ФИНТУРА МАРКЕТ · Покупки с настроением</footer>
+</body>
+</html>
