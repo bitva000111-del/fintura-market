@@ -152,7 +152,7 @@ export class LiveRoom {
 
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname === "/chat" && request.headers.get("Upgrade") === "websocket") {
+    if (request.headers.get("Upgrade") === "websocket") {
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
       server.serializeAttachment({ name: request.headers.get("x-user-name") || "Гость" });
@@ -237,13 +237,7 @@ export default {
       const id = env.LIVE_ROOMS.idFromName(chatMatch[1]);
       const headers = new Headers(request.headers);
       headers.set("x-user-name", user.display_name);
-      const roomRequest = new Request("https://room/chat", {
-        method: request.method,
-        headers,
-        body: request.body,
-        // A WebSocket upgrade request must preserve its upgrade header.
-        // The Durable Object validates the upgrade before accepting it.
-      });
+      const roomRequest = new Request(request, { headers });
       return env.LIVE_ROOMS.get(id).fetch(roomRequest);
     }
     return json({ error: "Не найдено." }, 404);
