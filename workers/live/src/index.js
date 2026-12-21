@@ -155,6 +155,7 @@ export class LiveRoom {
     if (url.pathname === "/chat" && request.headers.get("Upgrade") === "websocket") {
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
+      server.serializeAttachment({ name: request.headers.get("x-user-name") || "Гость" });
       this.state.acceptWebSocket(server);
       server.send(JSON.stringify({ type: "ready" }));
       return new Response(null, { status: 101, webSocket: client });
@@ -166,7 +167,8 @@ export class LiveRoom {
     let data;
     try { data = JSON.parse(message); } catch { return; }
     const text = String(data.text || "").trim().slice(0, 1000);
-    const name = String(data.name || "Гость").trim().slice(0, 40);
+    const attachment = socket.deserializeAttachment() || {};
+    const name = String(attachment.name || "Гость").trim().slice(0, 40);
     if (!text) return;
     const packet = JSON.stringify({ type: "message", name, text, at: Date.now() });
     for (const client of this.state.getWebSockets()) {
@@ -230,8 +232,19 @@ export default {
     }
     const chatMatch = url.pathname.match(/^\/api\/live\/rooms\/([\w-]+)\/chat$/);
     if (chatMatch) {
+      const user = await getUser(request, env);
+      if (!user) return json({ error: "Войдите, чтобы писать в чат." }, 401);
       const id = env.LIVE_ROOMS.idFromName(chatMatch[1]);
-      return env.LIVE_ROOMS.get(id).fetch("https://room/chat", request);
+      const headers = new Headers(request.headers);
+      headers.set("x-user-name", user.display_name);
+      const roomRequest = new Request("https://room/chat", {
+        method: request.method,
+        headers,
+        body: request.body,
+        // A WebSocket upgrade request must preserve its upgrade header.
+        // The Durable Object validates the upgrade before accepting it.
+      });
+      return env.LIVE_ROOMS.get(id).fetch(roomRequest);
     }
     return json({ error: "Не найдено." }, 404);
   },
