@@ -1,0 +1,21 @@
+name = "fintura-live"
+main = "src/index.js"
+compatibility_date = "2026-12-22"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fintura-live"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "LIVE_ROOMS"
+class_name = "LiveRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveRoom"]
+
+[vars]
+EMAIL_FROM = "Финтура Маркет <noreply@example.com>"
+SITE_ORIGIN = "https://vinturamarket-bhx.pages.dev"
