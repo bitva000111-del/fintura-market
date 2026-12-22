@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="ФИНТУРА МАРКЕТ — выбирайте товары и магазины в одном месте.">
+<meta name="fintura-api-base" content="">
 <title>ФИНТУРА МАРКЕТ — покупки с настроением</title>
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -159,7 +160,30 @@ footer{background:#21151c;color:#c9b9c1;padding:26px}
       <div style="padding:18px;border-radius:18px;background:#fff;border:1px solid #f0dce4"><div style="font-size:25px">💗</div><b style="display:block;margin:8px 0;color:#6e2943">Тебе начисляется 3%</b><span style="color:#75666e;line-height:1.5;font-size:14px">Вознаграждение рассчитывается после подтверждения покупки партнёром.</span></div>
       <div style="padding:18px;border-radius:18px;background:#fff;border:1px solid #f0dce4"><div style="font-size:25px">🎁</div><b style="display:block;margin:8px 0;color:#6e2943">Выбираешь награду</b><span style="color:#75666e;line-height:1.5;font-size:14px">Скидка на следующие покупки, денежное вознаграждение или промокод.</span></div>
     </div>
-    <div style="padding:18px 20px;border-radius:16px;background:#fff7fa;border:1px solid #efcfdb;color:#765866;font-size:13px;line-height:1.55"><b style="color:#8b2348">Важно:</b> этот блок описывает механику программы. Автоматическое создание реферальных ссылок, отслеживание заказов, начисление 3% и выдача денег/скидок/промокодов пока не подключены — для этого нужна интеграция с учётом заказов и партнёрскими магазинами. Начисления возможны только по покупкам, которые партнёр подтвердил.</div>
+    <div style="padding:20px;border-radius:18px;background:#fff;border:1px solid #efcfdb">
+      <h3 style="margin:0 0 8px;color:#6e2943;font-size:20px">Твоя персональная ссылка</h3>
+      <p style="margin:0 0 16px;color:#75666e;font-size:14px;line-height:1.55">Войди или зарегистрируйся по электронной почте. Мы автоматически создадим уникальный код именно для твоего аккаунта.</p>
+      <div id="referralAuth" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+        <input id="referralEmail" type="email" autocomplete="email" placeholder="Твоя электронная почта" style="min-width:0;padding:13px;border:1px solid #e8cbd5;border-radius:12px;font:inherit">
+        <button id="referralSendCode" type="button" style="border:0;border-radius:12px;padding:13px 18px;background:#b72c58;color:#fff;font-weight:700;cursor:pointer">Получить код на почту</button>
+        <input id="referralLoginCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из письма" style="display:none;min-width:0;padding:13px;border:1px solid #e8cbd5;border-radius:12px;font:inherit">
+        <button id="referralVerifyCode" type="button" style="display:none;border:0;border-radius:12px;padding:13px 18px;background:#6e2943;color:#fff;font-weight:700;cursor:pointer">Войти и создать ссылку</button>
+      </div>
+      <p id="referralStatus" role="status" style="margin:12px 0 0;color:#765866;font-size:13px;line-height:1.5">Проверяем подключение…</p>
+      <div id="referralDashboard" style="display:none;margin-top:18px;padding-top:18px;border-top:1px solid #f0dce4">
+        <label for="referralPersonalLink" style="display:block;margin-bottom:7px;color:#6e2943;font-weight:700">Твоя ссылка для друзей</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <input id="referralPersonalLink" readonly style="flex:1;min-width:220px;padding:12px;border:1px solid #e8cbd5;border-radius:11px;background:#fffafc;font:inherit">
+          <button id="referralCopyLink" type="button" style="border:0;border-radius:11px;padding:12px 17px;background:#b72c58;color:#fff;font-weight:700;cursor:pointer">Копировать ссылку</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px">
+          <div style="padding:13px;border-radius:12px;background:#fff7fa"><b id="referralInvited" style="display:block;color:#8b2348;font-size:24px">0</b><span style="font-size:12px;color:#75666e">Приглашено</span></div>
+          <div style="padding:13px;border-radius:12px;background:#fff7fa"><b id="referralPending" style="display:block;color:#8b2348;font-size:24px">0</b><span style="font-size:12px;color:#75666e">Ожидают покупки</span></div>
+          <div style="padding:13px;border-radius:12px;background:#fff7fa"><b id="referralEarned" style="display:block;color:#8b2348;font-size:24px">0 ₽</b><span style="font-size:12px;color:#75666e">Подтверждено</span></div>
+        </div>
+        <p style="margin:12px 0 0;color:#887780;font-size:12px;line-height:1.5">Сейчас учитываются приглашения и регистрации. Начисление 3% появится после подключения подтверждения заказов партнёрами — переход по ссылке сам по себе не подтверждает покупку.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -733,5 +757,59 @@ render();
 </section>
 
 <footer>ФИНТУРА МАРКЕТ · Покупки с настроением</footer>
+
+<script>
+(()=> {
+ const base=(document.querySelector('meta[name="fintura-api-base"]')?.content||'').trim().replace(/\/$/,'');
+ const status=document.getElementById('referralStatus');
+ const send=document.getElementById('referralSendCode'), verify=document.getElementById('referralVerifyCode');
+ const email=document.getElementById('referralEmail'), code=document.getElementById('referralLoginCode');
+ const dashboard=document.getElementById('referralDashboard');
+ const tokenKey='finturaReferralSessionV1', pendingKey='finturaPendingReferralV1';
+ const params=new URLSearchParams(location.search), incoming=(params.get('ref')||'').trim().toUpperCase();
+ if(incoming && /^[A-Z0-9]{6,16}$/.test(incoming)) { try { if(!localStorage.getItem(pendingKey)) localStorage.setItem(pendingKey,incoming); } catch(e) {} }
+ const api=async(path,options={})=>{
+   const token=localStorage.getItem(tokenKey);
+   const headers={'content-type':'application/json',...(options.headers||{})};
+   if(token) headers.authorization='Bearer '+token;
+   const response=await fetch(base+path,{...options,headers});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok) throw new Error(data.error||'Ошибка сервера ('+response.status+').');
+   return data;
+ };
+ const showDashboard=async()=>{
+   const data=await api('/api/referral/me');
+   document.getElementById('referralPersonalLink').value=data.link;
+   document.getElementById('referralInvited').textContent=data.invited;
+   document.getElementById('referralPending').textContent=data.pending;
+   document.getElementById('referralEarned').textContent=(data.earnedCents/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'});
+   dashboard.style.display='block'; document.getElementById('referralAuth').style.display='none';
+   status.textContent='Готово! Твой личный код: '+data.code+'. Скопируй ссылку и отправь друзьям.';
+ };
+ send.addEventListener('click',async()=>{
+   if(!base){status.textContent='Сервер авторизации ещё не подключён к странице. Нужна настройка адреса Cloudflare Worker.';return;}
+   send.disabled=true;status.textContent='Отправляем код…';
+   try{await api('/api/live/auth/request-code',{method:'POST',body:JSON.stringify({email:email.value})});code.style.display='block';verify.style.display='block';status.textContent='Код отправлен. Проверь почту и введи шесть цифр.';}
+   catch(e){status.textContent=e.message;} finally{send.disabled=false;}
+ });
+ verify.addEventListener('click',async()=>{
+   verify.disabled=true;status.textContent='Проверяем код…';
+   try{
+     const referralCode=localStorage.getItem(pendingKey)||'';
+     const data=await api('/api/live/auth/verify',{method:'POST',body:JSON.stringify({email:email.value,code:code.value,referralCode})});
+     localStorage.setItem(tokenKey,data.token);localStorage.removeItem(pendingKey);
+     await showDashboard();
+   }catch(e){status.textContent=e.message;}finally{verify.disabled=false;}
+ });
+ document.getElementById('referralCopyLink').addEventListener('click',async()=>{
+   const value=document.getElementById('referralPersonalLink').value;
+   try{await navigator.clipboard.writeText(value);status.textContent='Ссылка скопирована. Отправь её друзьям!';}
+   catch(e){const input=document.getElementById('referralPersonalLink');input.select();status.textContent='Выделили ссылку — скопируй её вручную.';}
+ });
+ if(!base){status.textContent='Форма готова. Для входа и создания личных ссылок осталось подключить адрес Worker в настройках сайта.';return;}
+ if(localStorage.getItem(tokenKey)) showDashboard().catch(e=>{localStorage.removeItem(tokenKey);status.textContent='Войди по электронной почте, чтобы получить личную ссылку.';});
+})();
+</script>
+
 </body>
 </html>
