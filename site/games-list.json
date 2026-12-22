@@ -1,0 +1,405 @@
+{
+  "games": [
+    {
+      "id": "game-1",
+      "name": "World of Tanks Blitz"
+    },
+    {
+      "id": "game-2",
+      "name": "Counter-Strike 2"
+    },
+    {
+      "id": "game-3",
+      "name": "Dota 2"
+    },
+    {
+      "id": "game-4",
+      "name": "Minecraft"
+    },
+    {
+      "id": "game-5",
+      "name": "Roblox"
+    },
+    {
+      "id": "game-6",
+      "name": "World of Tanks"
+    },
+    {
+      "id": "game-7",
+      "name": "World of Warships"
+    },
+    {
+      "id": "game-8",
+      "name": "War Thunder"
+    },
+    {
+      "id": "game-9",
+      "name": "PUBG: Battlegrounds"
+    },
+    {
+      "id": "game-10",
+      "name": "Fortnite"
+    },
+    {
+      "id": "game-11",
+      "name": "Apex Legends"
+    },
+    {
+      "id": "game-12",
+      "name": "Valorant"
+    },
+    {
+      "id": "game-13",
+      "name": "League of Legends"
+    },
+    {
+      "id": "game-14",
+      "name": "GTA Online"
+    },
+    {
+      "id": "game-15",
+      "name": "Escape from Tarkov"
+    },
+    {
+      "id": "game-16",
+      "name": "Rust"
+    },
+    {
+      "id": "game-17",
+      "name": "DayZ"
+    },
+    {
+      "id": "game-18",
+      "name": "ARK: Survival Evolved"
+    },
+    {
+      "id": "game-19",
+      "name": "Team Fortress 2"
+    },
+    {
+      "id": "game-20",
+      "name": "Overwatch 2"
+    },
+    {
+      "id": "game-21",
+      "name": "Rainbow Six Siege"
+    },
+    {
+      "id": "game-22",
+      "name": "Call of Duty: Warzone"
+    },
+    {
+      "id": "game-23",
+      "name": "Warface"
+    },
+    {
+      "id": "game-24",
+      "name": "Crossout"
+    },
+    {
+      "id": "game-25",
+      "name": "Stalcraft"
+    },
+    {
+      "id": "game-26",
+      "name": "Path of Exile"
+    },
+    {
+      "id": "game-27",
+      "name": "Path of Exile 2"
+    },
+    {
+      "id": "game-28",
+      "name": "World of Warcraft"
+    },
+    {
+      "id": "game-29",
+      "name": "Final Fantasy XIV"
+    },
+    {
+      "id": "game-30",
+      "name": "Lost Ark"
+    },
+    {
+      "id": "game-31",
+      "name": "Black Desert Online"
+    },
+    {
+      "id": "game-32",
+      "name": "Genshin Impact"
+    },
+    {
+      "id": "game-33",
+      "name": "Honkai: Star Rail"
+    },
+    {
+      "id": "game-34",
+      "name": "Wuthering Waves"
+    },
+    {
+      "id": "game-35",
+      "name": "Zenless Zone Zero"
+    },
+    {
+      "id": "game-36",
+      "name": "Dead by Daylight"
+    },
+    {
+      "id": "game-37",
+      "name": "Phasmophobia"
+    },
+    {
+      "id": "game-38",
+      "name": "Euro Truck Simulator 2"
+    },
+    {
+      "id": "game-39",
+      "name": "Forza Horizon 5"
+    },
+    {
+      "id": "game-40",
+      "name": "Sea of Thieves"
+    },
+    {
+      "id": "game-41",
+      "name": "Paladins"
+    },
+    {
+      "id": "game-42",
+      "name": "PUBG Mobile"
+    },
+    {
+      "id": "game-43",
+      "name": "Mobile Legends: Bang Bang"
+    },
+    {
+      "id": "game-44",
+      "name": "Brawl Stars"
+    },
+    {
+      "id": "game-45",
+      "name": "Clash of Clans"
+    },
+    {
+      "id": "game-46",
+      "name": "Clash Royale"
+    },
+    {
+      "id": "game-47",
+      "name": "Standoff 2"
+    },
+    {
+      "id": "game-48",
+      "name": "Call of Duty: Mobile"
+    },
+    {
+      "id": "game-49",
+      "name": "Free Fire"
+    },
+    {
+      "id": "game-50",
+      "name": "Among Us"
+    },
+    {
+      "id": "game-51",
+      "name": "Terraria"
+    },
+    {
+      "id": "game-52",
+      "name": "EA SPORTS FC Mobile"
+    },
+    {
+      "id": "game-53",
+      "name": "eFootball"
+    },
+    {
+      "id": "game-54",
+      "name": "Asphalt 9"
+    },
+    {
+      "id": "game-55",
+      "name": "Shadow Fight 4: Arena"
+    },
+    {
+      "id": "game-56",
+      "name": "Pokémon GO"
+    },
+    {
+      "id": "game-57",
+      "name": "Hay Day"
+    },
+    {
+      "id": "game-58",
+      "name": "Township"
+    },
+    {
+      "id": "game-59",
+      "name": "Lords Mobile"
+    },
+    {
+      "id": "game-60",
+      "name": "Rise of Kingdoms"
+    },
+    {
+      "id": "game-61",
+      "name": "Whiteout Survival"
+    },
+    {
+      "id": "game-62",
+      "name": "State of Survival"
+    },
+    {
+      "id": "game-63",
+      "name": "Arena Breakout"
+    },
+    {
+      "id": "game-64",
+      "name": "Delta Force"
+    },
+    {
+      "id": "game-65",
+      "name": "Stumble Guys"
+    },
+    {
+      "id": "game-66",
+      "name": "Geometry Dash"
+    },
+    {
+      "id": "game-67",
+      "name": "Agar.io"
+    },
+    {
+      "id": "game-68",
+      "name": "Slither.io"
+    },
+    {
+      "id": "game-69",
+      "name": "Diep.io"
+    },
+    {
+      "id": "game-70",
+      "name": "Krunker.io"
+    },
+    {
+      "id": "game-71",
+      "name": "Surviv.io"
+    },
+    {
+      "id": "game-72",
+      "name": "Skribbl.io"
+    },
+    {
+      "id": "game-73",
+      "name": "Gartic Phone"
+    },
+    {
+      "id": "game-74",
+      "name": "GeoGuessr"
+    },
+    {
+      "id": "game-75",
+      "name": "Chess.com"
+    },
+    {
+      "id": "game-76",
+      "name": "Lichess"
+    },
+    {
+      "id": "game-77",
+      "name": "Шарарам"
+    },
+    {
+      "id": "game-78",
+      "name": "Travian"
+    },
+    {
+      "id": "game-79",
+      "name": "Ikariam"
+    },
+    {
+      "id": "game-80",
+      "name": "Forge of Empires"
+    },
+    {
+      "id": "game-81",
+      "name": "Goodgame Empire"
+    },
+    {
+      "id": "game-82",
+      "name": "Tribal Wars"
+    },
+    {
+      "id": "game-83",
+      "name": "DarkOrbit"
+    },
+    {
+      "id": "game-84",
+      "name": "OGame"
+    },
+    {
+      "id": "game-85",
+      "name": "Plemiona"
+    },
+    {
+      "id": "game-86",
+      "name": "EA SPORTS FC 26"
+    },
+    {
+      "id": "game-87",
+      "name": "NBA 2K26"
+    },
+    {
+      "id": "game-88",
+      "name": "Mortal Kombat 1"
+    },
+    {
+      "id": "game-89",
+      "name": "Tekken 8"
+    },
+    {
+      "id": "game-90",
+      "name": "Street Fighter 6"
+    },
+    {
+      "id": "game-91",
+      "name": "Diablo IV"
+    },
+    {
+      "id": "game-92",
+      "name": "The Elder Scrolls Online"
+    },
+    {
+      "id": "game-93",
+      "name": "Guild Wars 2"
+    },
+    {
+      "id": "game-94",
+      "name": "Neverwinter"
+    },
+    {
+      "id": "game-95",
+      "name": "Albion Online"
+    },
+    {
+      "id": "game-96",
+      "name": "The Finals"
+    },
+    {
+      "id": "game-97",
+      "name": "Marvel Rivals"
+    },
+    {
+      "id": "game-98",
+      "name": "Once Human"
+    },
+    {
+      "id": "game-99",
+      "name": "Project Zomboid"
+    },
+    {
+      "id": "game-100",
+      "name": "Day of Dragons"
+    }
+  ],
+  "mediaSources": []
+}
