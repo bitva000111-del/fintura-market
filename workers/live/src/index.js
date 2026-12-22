@@ -88,7 +88,17 @@ async function requestCode(request, env) {
     }),
   });
   if (!sent.ok) {
-    await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
+    const referralCode = String(body.referralCode || "").trim().toUpperCase();
+  if (referralCode) {
+    const referral = await env.DB.prepare("SELECT user_id FROM referral_codes WHERE code = ?").bind(referralCode).first();
+    if (referral && referral.user_id !== user.id) {
+      await env.DB.prepare(
+        "INSERT INTO referral_links (referred_user_id, referrer_user_id, code, status, reward_cents, created_at) VALUES (?, ?, ?, 'pending', 0, ?) ON CONFLICT(referred_user_id) DO NOTHING"
+      ).bind(user.id, referral.user_id, referralCode, Date.now()).run();
+    }
+  }
+  await ensureReferralCode(user.id, env);
+  await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
     return json({ error: "Не удалось отправить письмо. Проверьте настройки почты." }, 502);
   }
   return json({ ok: true, message: "Код отправлен на вашу почту." });
@@ -123,6 +133,42 @@ async function verifyCode(request, env) {
   await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
   const token = user.id + "." + await sign(user.id, env.SESSION_SECRET);
   return json({ ok: true, token, user });
+}
+
+async function ensureReferralCode(userId, env) {
+  const existing = await env.DB.prepare("SELECT code FROM referral_codes WHERE user_id = ?").bind(userId).first();
+  if (existing) return existing.code;
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    const code = [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
+    try {
+      await env.DB.prepare("INSERT INTO referral_codes (code, user_id, created_at) VALUES (?, ?, ?)")
+        .bind(code, userId, Date.now()).run();
+      return code;
+    } catch (error) {
+      const raced = await env.DB.prepare("SELECT code FROM referral_codes WHERE user_id = ?").bind(userId).first();
+      if (raced) return raced.code;
+    }
+  }
+  throw new Error("Не удалось создать уникальный реферальный код.");
+}
+
+async function referralSummary(user, env) {
+  if (!env.DB) return json({ error: "База данных ещё не подключена." }, 503);
+  const code = await ensureReferralCode(user.id, env);
+  const stats = await env.DB.prepare(
+    "SELECT COUNT(*) AS invited, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed, COALESCE(SUM(reward_cents), 0) AS earned_cents FROM referral_links WHERE referrer_user_id = ?"
+  ).bind(user.id).first();
+  return json({
+    code,
+    link: (env.SITE_ORIGIN || "https://vinturamarket-bhx.pages.dev") + "/?ref=" + encodeURIComponent(code),
+    invited: stats?.invited || 0,
+    pending: stats?.pending || 0,
+    confirmed: stats?.confirmed || 0,
+    earnedCents: stats?.earned_cents || 0,
+    rewardRate: 3
+  });
 }
 
 async function sfu(path, method, body, env) {
@@ -197,6 +243,10 @@ export default {
     if (url.pathname === "/api/live/me" && request.method === "GET") {
       const user = await getUser(request, env);
       return user ? json({ user }) : json({ error: "Нужно войти по электронной почте." }, 401);
+    }
+    if (url.pathname === "/api/referral/me" && request.method === "GET") {
+      const user = await getUser(request, env);
+      return user ? referralSummary(user, env) : json({ error: "Войдите по электронной почте." }, 401);
     }
     if (url.pathname === "/api/live/streams" && request.method === "GET") {
       if (!env.DB) return json({ error: "База данных ещё не подключена." }, 503);
