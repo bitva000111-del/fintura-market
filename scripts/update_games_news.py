@@ -30,7 +30,6 @@ for link in soup.select("a[href]"):
         continue
     if len(title) < 12 or href in seen:
         continue
-    # Ignore navigation and generic links; retain article-like links only.
     if re.search(r"/press/news/[^/]+", parsed.path) is None:
         continue
     seen.add(href)
@@ -39,7 +38,7 @@ for link in soup.select("a[href]"):
         if container.parent:
             container = container.parent
     text = " ".join(container.get_text(" ", strip=True).split())
-    date_match = re.search(r"\\b(\\d{2}\\.\\d{2}\\.\\d{4})\\b", text)
+    date_match = re.search(r"\b(\d{2}\.\d{2}\.\d{4})\b", text)
     items.append({
         "title": title[:240],
         "url": href,
@@ -53,5 +52,5 @@ if not items:
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 payload = {"source": SOURCE, "updated_at": datetime.now(timezone.utc).isoformat(), "items": items}
-OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Collected {len(items)} Lesta Games headlines.")
