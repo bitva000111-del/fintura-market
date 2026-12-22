@@ -2,6 +2,10 @@ name: Обновить игровые новости Lesta Games
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/update_games_news.py"
+      - ".github/workflows/update-games-news.yml"
   schedule:
     - cron: "15 6,14,22 * * *"
 
