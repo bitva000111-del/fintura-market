@@ -2,15 +2,19 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Последние новости игр Lesta Games: Мир танков, Мир кораблей и Tanks Blitz.">
+<meta name="description" content="Новости игр из официальных источников и отдельный раздел игровых СМИ.">
 <title>Игровые новости — ФИНТУРА МАРКЕТ</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-body{background:#fffaf9;color:#281d24}.news-wrap{max-width:1050px;margin:0 auto;padding:30px 20px 70px}
+body{background:#fffaf9;color:#281d24}.news-wrap{max-width:1180px;margin:0 auto;padding:30px 20px 70px}
 .news-wrap h1{font-size:clamp(32px,6vw,48px);margin:18px 0 8px}.news-lead{color:#75666e;line-height:1.6}
-.news-list{display:grid;gap:14px;margin-top:26px}.news-card{background:#fff;border:1px solid #efdce4;border-radius:18px;padding:20px;box-shadow:0 10px 30px #7d173c0b}
-.news-card h2{font-size:20px;line-height:1.35;margin:0 0 9px}.news-card p{color:#75666e;margin:0 0 13px}.news-meta{font-size:12px;color:#9b7a87;margin-bottom:8px}.news-card a{color:#a52c56;font-weight:700;text-decoration:none}
-.news-state{padding:18px;background:#fff;border-radius:14px;color:#75666e}.news-source{margin-top:24px;font-size:13px;color:#8c7580}
+.news-tabs{display:flex;gap:10px;margin:24px 0 18px;flex-wrap:wrap}.news-tab{border:1px solid #e8cbd5;background:#fff;color:#75334d;border-radius:999px;padding:11px 22px;font-weight:800;cursor:pointer}.news-tab.active{background:#a52c56;color:#fff;border-color:#a52c56}
+.panel{display:none}.panel.active{display:block}.game-layout{display:grid;grid-template-columns: minmax(230px,310px) minmax(0,1fr);gap:20px;align-items:start}
+.game-picker,.news-content,.media-content{background:#fff;border:1px solid #efdce4;border-radius:18px;padding:18px}
+.game-search{width:100%;padding:12px;border:1px solid #ead8df;border-radius:10px;font:inherit;box-sizing:border-box;margin-bottom:12px}
+.game-list{display:grid;gap:6px;max-height:620px;overflow:auto}.game-choice{border:0;background:#fff8fa;color:#49313b;text-align:left;padding:10px 12px;border-radius:9px;cursor:pointer;font:inherit}.game-choice:hover,.game-choice.active{background:#f4dce5;color:#8f2349;font-weight:800}
+.game-count{font-size:12px;color:#987b87;margin:0 0 10px}.news-content h2,.media-content h2{margin:0 0 8px;font-size:24px}.news-state{padding:18px;background:#fff8fa;border-radius:12px;color:#75666e;line-height:1.55}.news-list{display:grid;gap:12px;margin-top:16px}.news-card{background:#fff;border:1px solid #efdce4;border-radius:14px;padding:17px}.news-card h3{font-size:18px;line-height:1.4;margin:0 0 8px}.news-meta{font-size:12px;color:#9b7a87;margin-bottom:8px}.news-card a,.media-links a{color:#a52c56;font-weight:700;text-decoration:none}.source-note{font-size:13px;color:#8c7580;margin-top:18px;line-height:1.5}.media-links{display:grid;gap:12px;margin-top:16px}.media-links a{display:block;padding:14px;background:#fff8fa;border-radius:10px}
+@media(max-width:720px){.game-layout{grid-template-columns:1fr}.game-list{max-height:260px;grid-template-columns:repeat(2,minmax(0,1fr))}.news-wrap{padding:22px 14px 50px}}
 </style></head>
 <body>
 <header class="top"><a class="logo" href="index.html">ФИНТУРА <span>МАРКЕТ</span></a><nav><a href="stores.html">Магазины</a><a href="index.html">Главная</a></nav></header>
@@ -18,45 +22,85 @@ body{background:#fffaf9;color:#281d24}.news-wrap{max-width:1050px;margin:0 auto;
 <a class="back" href="index.html">← На главную</a>
 <p class="eyebrow">МИР ИГР И СОБЫТИЙ</p>
 <h1>Игровые новости</h1>
-<p class="news-lead">Новости «Мира танков», «Мира кораблей» и Tanks Blitz из официальных источников Lesta Games.</p>
-<div id="news-list" class="news-list"><div class="news-state">Загружаем новости…</div></div>
-<p class="news-source">Первоисточник: <a href="https://lesta.ru/press/news" target="_blank" rel="noopener noreferrer">официальные новости Lesta Games</a>. На этой странице размещаются заголовки и ссылки на оригинальные публикации.</p>
+<p class="news-lead">Выберите игру — увидите только её публикации. Новости в игровом разделе берутся только из официальных источников разработчиков. СМИ вынесены отдельно.</p>
+<div class="news-tabs" role="tablist">
+<button class="news-tab active" id="games-tab" type="button" role="tab" aria-selected="true">Игры</button>
+<button class="news-tab" id="media-tab" type="button" role="tab" aria-selected="false">СМИ</button>
+</div>
+<section class="panel active" id="games-panel">
+<div class="game-layout">
+<aside class="game-picker"><input id="game-search" class="game-search" type="search" placeholder="Найти игру…" aria-label="Найти игру"><p class="game-count" id="game-count">Загружаем список…</p><div class="game-list" id="game-list"></div></aside>
+<section class="news-content"><h2 id="selected-game">Выберите игру</h2><p class="game-count" id="game-source-note">Новости показываются отдельно для каждой игры.</p><div id="news-list" class="news-list"><div class="news-state">Загружаем список игр…</div></div></section>
+</div>
+</section>
+<section class="panel" id="media-panel">
+<div class="media-content"><h2>Игровые СМИ</h2><p class="news-lead">Этот раздел отдельный от официальных новостей игр. Здесь будут публикации игровых редакций и СМИ — они не смешиваются с лентами разработчиков.</p><div class="news-state">Раздел СМИ создан отдельно. Лента появится после подключения источников СМИ; неподтверждённые публикации здесь не показываются.</div></div>
+</section>
+<p class="source-note">Официальные публикации открываются на сайтах и каналах самих разработчиков. Если для игры источник ещё не подключён, страница прямо сообщает об этом, а не подставляет новости другой игры.</p>
 </main><footer>ФИНТУРА МАРКЕТ</footer>
 <script>
-const fallbackItems = [
-{title:"Новым владельцем группы компаний «Леста Игры» стала компания АО «Промышленные сооружения»",url:"https://t.me/channellesta/1338",date:"2026-10-16"},
-{title:"Как стать профессиональным киберспортсменом в мобильной игре? Интервью с чемпионом Tanks Blitz",url:"https://t.me/channellesta/1339",date:"2026-10-26"},
-{title:"Наши игры помогают сохранять память о важных исторических событиях",url:"https://t.me/channellesta/1340",date:"2026-11-02"},
-{title:"Впервые включили танк X уровня в игровую подписку",url:"https://t.me/channellesta/1341",date:"2026-11-03"},
-{title:"Добавили новый способ авторизации — Сбер ID",url:"https://t.me/channellesta/1343",date:"2026-11-09"},
-{title:"Tanks Blitz получила две награды премии RuStore 2026",url:"https://t.me/channellesta/1344",date:"2026-11-11"},
-{title:"Финал Кубка чемпионов — главное киберспортивное событие сезона «Мира танков»",url:"https://t.me/channellesta/1345",date:"2026-12-01"},
-{title:"Новогоднее обновление Tanks Blitz с Сергеем Орловым",url:"https://t.me/channellesta/1346",date:"2026-12-03"},
-{title:"Новогоднее обновление «Мира танков» стартовало",url:"https://t.me/channellesta/1347",date:"2026-12-04"},
-{title:"ENEMY — чемпионы Кубка чемпионов «Мира танков»",url:"https://t.me/channellesta/1348",date:"2026-12-08"},
-{title:"Видеоуроки для новичков «Мира танков»",url:"https://t.me/channellesta/1357",date:"2026-12-17"}
-];
-function renderNews(items, note){
- const root=document.getElementById('news-list');
- root.replaceChildren();
- if(note){const status=document.createElement('div');status.className='news-state';status.textContent=note;root.append(status);}
- items.forEach(item=>{
-  const article=document.createElement('article');article.className='news-card';
-  const meta=document.createElement('div');meta.className='news-meta';meta.textContent=item.date||'Lesta Games';
-  const heading=document.createElement('h2');heading.textContent=item.title;
-  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Читать источник →';
-  article.append(meta,heading,link);root.append(article);
- });
+const listRoot=document.getElementById('game-list');
+const newsRoot=document.getElementById('news-list');
+const search=document.getElementById('game-search');
+const titleRoot=document.getElementById('selected-game');
+const noteRoot=document.getElementById('game-source-note');
+let games=[],items=[],selected='';
+function belongsToGame(item,game){
+ const t=(item.title||'').toLowerCase();
+ if(game==='World of Tanks Blitz') return /tanks blitz|танкс блиц|блиц/.test(t);
+ if(game==='World of Tanks') return /мир танков|world of tanks/.test(t) && !/blitz|блиц/.test(t);
+ if(game==='World of Warships') return /мир кораблей|world of warships/.test(t);
+ return false;
 }
+function renderNews(game){
+ selected=game;titleRoot.textContent=game;newsRoot.replaceChildren();
+ const matches=items.filter(item=>belongsToGame(item,game));
+ if(matches.length){
+  matches.forEach(item=>{
+   const card=document.createElement('article');card.className='news-card';
+   const date=document.createElement('div');date.className='news-meta';date.textContent=item.date||'Официальная публикация';
+   const heading=document.createElement('h3');heading.textContent=item.title;
+   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть у разработчика →';
+   card.append(date,heading,link);newsRoot.append(card);
+  });
+  noteRoot.textContent='Публикации из подключённого официального источника.';
+ }else{
+  const empty=document.createElement('div');empty.className='news-state';
+  empty.textContent=['World of Tanks Blitz','World of Tanks','World of Warships'].includes(game)
+   ? 'В сохранённой официальной ленте пока нет публикаций, относящихся именно к этой игре.'
+   : 'Официальный источник этой игры ещё не подключён. Поэтому здесь пока нет новостей; публикации других игр не подмешиваются.';
+  newsRoot.append(empty);
+  noteRoot.textContent='Только официальные источники.';
+ }
+ document.querySelectorAll('.game-choice').forEach(b=>b.classList.toggle('active',b.dataset.name===game));
+}
+function renderGames(){
+ const filtered=games.filter(g=>g.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+ listRoot.replaceChildren();
+ filtered.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='game-choice';b.dataset.name=g.name;b.textContent=g.name;b.addEventListener('click',()=>renderNews(g.name));listRoot.append(b)});
+ document.getElementById('game-count').textContent=filtered.length+' игр в списке';
+ if(!selected&&filtered.length)renderNews(filtered[0].name);
+ else if(selected)document.querySelectorAll('.game-choice').forEach(b=>b.classList.toggle('active',b.dataset.name===selected));
+}
+search.addEventListener('input',renderGames);
+function setTab(which){
+ const gamesOn=which==='games';
+ document.getElementById('games-panel').classList.toggle('active',gamesOn);
+ document.getElementById('media-panel').classList.toggle('active',!gamesOn);
+ document.getElementById('games-tab').classList.toggle('active',gamesOn);
+ document.getElementById('media-tab').classList.toggle('active',!gamesOn);
+ document.getElementById('games-tab').setAttribute('aria-selected',String(gamesOn));
+ document.getElementById('media-tab').setAttribute('aria-selected',String(!gamesOn));
+}
+document.getElementById('games-tab').addEventListener('click',()=>setTab('games'));
+document.getElementById('media-tab').addEventListener('click',()=>setTab('media'));
 (async()=>{
  try{
-  const response=await fetch('games-news.json?'+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('feed unavailable');
-  const feed=await response.json();
-  if(!Array.isArray(feed.items)||!feed.items.length)throw new Error('empty feed');
-  renderNews(feed.items);
- }catch(e){
-  renderNews(fallbackItems,'Показаны последние сохранённые новости. Автоматическая лента обновится при следующей успешной проверке.');
- }
+  const [gameResponse,feedResponse]=await Promise.all([fetch('games-list.json?'+Date.now(),{cache:'no-store'}),fetch('games-news.json?'+Date.now(),{cache:'no-store'})]);
+  if(!gameResponse.ok)throw new Error('Не удалось загрузить список игр');
+  const gameData=await gameResponse.json();games=gameData.games||[];
+  if(feedResponse.ok){const feed=await feedResponse.json();items=Array.isArray(feed.items)?feed.items:[];}
+  renderGames();
+ }catch(e){newsRoot.innerHTML='<div class="news-state">Не удалось загрузить список игр. Обновите страницу позже.</div>';}
 })();
 </script></body></html>
