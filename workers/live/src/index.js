@@ -88,17 +88,7 @@ async function requestCode(request, env) {
     }),
   });
   if (!sent.ok) {
-    const referralCode = String(body.referralCode || "").trim().toUpperCase();
-  if (referralCode) {
-    const referral = await env.DB.prepare("SELECT user_id FROM referral_codes WHERE code = ?").bind(referralCode).first();
-    if (referral && referral.user_id !== user.id) {
-      await env.DB.prepare(
-        "INSERT INTO referral_links (referred_user_id, referrer_user_id, code, status, reward_cents, created_at) VALUES (?, ?, ?, 'pending', 0, ?) ON CONFLICT(referred_user_id) DO NOTHING"
-      ).bind(user.id, referral.user_id, referralCode, Date.now()).run();
-    }
-  }
-  await ensureReferralCode(user.id, env);
-  await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
+    await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
     return json({ error: "Не удалось отправить письмо. Проверьте настройки почты." }, 502);
   }
   return json({ ok: true, message: "Код отправлен на вашу почту." });
@@ -130,6 +120,16 @@ async function verifyCode(request, env) {
     "INSERT INTO users (id, email, display_name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO NOTHING"
   ).bind(id, email, email.split("@")[0], Date.now()).run();
   const user = await env.DB.prepare("SELECT id, email, display_name FROM users WHERE email = ?").bind(email).first();
+  const referralCode = String(body.referralCode || "").trim().toUpperCase();
+  if (referralCode) {
+    const referral = await env.DB.prepare("SELECT user_id FROM referral_codes WHERE code = ?").bind(referralCode).first();
+    if (referral && referral.user_id !== user.id) {
+      await env.DB.prepare(
+        "INSERT INTO referral_links (referred_user_id, referrer_user_id, code, status, reward_cents, created_at) VALUES (?, ?, ?, 'pending', 0, ?) ON CONFLICT(referred_user_id) DO NOTHING"
+      ).bind(user.id, referral.user_id, referralCode, Date.now()).run();
+    }
+  }
+  await ensureReferralCode(user.id, env);
   await env.DB.prepare("DELETE FROM login_codes WHERE email = ?").bind(email).run();
   const token = user.id + "." + await sign(user.id, env.SESSION_SECRET);
   return json({ ok: true, token, user });
