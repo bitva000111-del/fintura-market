@@ -34,9 +34,9 @@ body{background:#fffaf9;color:#281d24}.news-wrap{max-width:1180px;margin:0 auto;
 </div>
 </section>
 <section class="panel" id="media-panel">
-<div class="media-content"><h2>Игровые СМИ</h2><p class="news-lead">Этот раздел отдельный от официальных новостей игр. Здесь будут публикации игровых редакций и СМИ — они не смешиваются с лентами разработчиков.</p><div class="news-state">Раздел СМИ создан отдельно. Лента появится после подключения источников СМИ; неподтверждённые публикации здесь не показываются.</div></div>
+<div class="media-content"><h2>Игровые СМИ</h2><p class="news-lead">Этот раздел отдельный от официальных новостей игр. Здесь показываются материалы игровых редакций и СМИ, отдельно от лент разработчиков.</p><div class="news-state">Публикации загружаются отдельно из каталога игровых новостей.</div></div>
 </section>
-<p class="source-note">Официальные публикации открываются на сайтах и каналах самих разработчиков. Если для игры источник ещё не подключён, страница прямо сообщает об этом, а не подставляет новости другой игры.</p>
+<p class="source-note">Игровые новости загружаются с фильтром «только официальные» из каталога METAMMO LIVE. Сохраняются ссылки на оригинальные публикации и на каталог-источник. Доступность зависит от того, отслеживается ли конкретная игра в каталоге.</p>
 </main><footer>ФИНТУРА МАРКЕТ</footer>
 <script>
 const listRoot=document.getElementById('game-list');
@@ -44,41 +44,80 @@ const newsRoot=document.getElementById('news-list');
 const search=document.getElementById('game-search');
 const titleRoot=document.getElementById('selected-game');
 const noteRoot=document.getElementById('game-source-note');
-let games=[],items=[],selected='';
-function belongsToGame(item,game){
- const t=(item.title||'').toLowerCase();
- if(game==='World of Tanks Blitz') return /tanks blitz|танкс блиц|блиц/.test(t);
- if(game==='World of Tanks') return /мир танков|world of tanks/.test(t) && !/blitz|блиц/.test(t);
- if(game==='World of Warships') return /мир кораблей|world of warships/.test(t);
- return false;
+let games=[],selected='',requestToken=0;
+const API='https://metammo.com/api/live/v1';
+const aliases={
+ 'World of Tanks Blitz':'world-of-tanks-blitz',
+ 'World of Tanks':'world-of-tanks',
+ 'World of Warships':'world-of-warships',
+ 'Counter-Strike 2':'counter-strike-2',
+ 'Dota 2':'dota-2',
+ 'PUBG: Battlegrounds':'pubg-battlegrounds',
+ 'PUBG Mobile':'pubg-mobile',
+ 'League of Legends':'league-of-legends',
+ 'Genshin Impact':'genshin-impact',
+ 'Honkai: Star Rail':'honkai-star-rail',
+ 'Wuthering Waves':'wuthering-waves',
+ 'Zenless Zone Zero':'zenless-zone-zero',
+ 'Fortnite':'fortnite',
+ 'Apex Legends':'apex-legends',
+ 'Valorant':'valorant',
+ 'War Thunder':'war-thunder',
+ 'Overwatch 2':'overwatch-2',
+ 'Dead by Daylight':'dead-by-daylight',
+ 'Black Desert Online':'black-desert-online',
+ 'Final Fantasy XIV':'final-fantasy-xiv',
+ 'Diablo IV':'diablo-iv',
+ 'Marvel Rivals':'marvel-rivals',
+ 'The Finals':'the-finals',
+ 'Brawl Stars':'brawl-stars',
+ 'Clash of Clans':'clash-of-clans',
+ 'Mobile Legends: Bang Bang':'mobile-legends',
+ 'Call of Duty: Mobile':'call-of-duty-mobile',
+ 'Rise of Kingdoms':'rise-of-kingdoms',
+ 'Arena Breakout':'arena-breakout'
+};
+function gameSlug(game){return aliases[game]||game.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:'#'}catch{return '#'}}
+function storyItems(data){if(Array.isArray(data))return data;if(Array.isArray(data.items))return data.items;if(Array.isArray(data.stories))return data.stories;if(Array.isArray(data.data))return data.data;return [];}
+function renderStories(stories,game,token){
+ if(token!==requestToken)return;
+ newsRoot.replaceChildren();
+ const clean=stories.filter(s=>s&&s.title&&s.url);
+ if(!clean.length){const empty=document.createElement('div');empty.className='news-state';empty.textContent='В подключённом каталоге пока нет официальных публикаций для этой игры. Мы не подставляем новости других игр или СМИ.';newsRoot.append(empty);return;}
+ clean.forEach(s=>{
+  const card=document.createElement('article');card.className='news-card';
+  const date=document.createElement('div');date.className='news-meta';date.textContent=s.date||s.published_at||s.first_seen||'Официальная публикация';
+  const heading=document.createElement('h3');heading.textContent=s.title;
+  const source=document.createElement('div');source.className='news-meta';source.textContent='Источник: '+(s.source_name||s.source||'официальный канал разработчика');
+  const link=document.createElement('a');link.href=safeUrl(s.url);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть оригинал →';
+  card.append(date,heading,source,link);
+  if(s.metammo_url){const via=document.createElement('div');via.className='news-meta';const a=document.createElement('a');a.href=safeUrl(s.metammo_url);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Карточка публикации в METAMMO LIVE';via.append(a);card.append(via);}
+  newsRoot.append(card);
+ });
 }
-function renderNews(game){
+async function renderNews(game){
  selected=game;titleRoot.textContent=game;newsRoot.replaceChildren();
- const matches=items.filter(item=>belongsToGame(item,game));
- if(matches.length){
-  matches.forEach(item=>{
-   const card=document.createElement('article');card.className='news-card';
-   const date=document.createElement('div');date.className='news-meta';date.textContent=item.date||'Официальная публикация';
-   const heading=document.createElement('h3');heading.textContent=item.title;
-   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть у разработчика →';
-   card.append(date,heading,link);newsRoot.append(card);
-  });
-  noteRoot.textContent='Публикации из подключённого официального источника.';
- }else{
-  const empty=document.createElement('div');empty.className='news-state';
-  empty.textContent=['World of Tanks Blitz','World of Tanks','World of Warships'].includes(game)
-   ? 'В сохранённой официальной ленте пока нет публикаций, относящихся именно к этой игре.'
-   : 'Официальный источник этой игры ещё не подключён. Поэтому здесь пока нет новостей; публикации других игр не подмешиваются.';
-  newsRoot.append(empty);
-  noteRoot.textContent='Только официальные источники.';
- }
+ const token=++requestToken;
+ const loading=document.createElement('div');loading.className='news-state';loading.textContent='Загружаем официальные новости этой игры…';newsRoot.append(loading);
+ noteRoot.textContent='Фильтр: только официальные публикации. СМИ находятся в отдельной вкладке.';
  document.querySelectorAll('.game-choice').forEach(b=>b.classList.toggle('active',b.dataset.name===game));
+ try{
+  const url=API+'?game='+encodeURIComponent(gameSlug(game))+'&label=official&lang=ru&limit=100';
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  renderStories(storyItems(data),game,token);
+ }catch(e){
+  if(token!==requestToken)return;
+  newsRoot.replaceChildren();const error=document.createElement('div');error.className='news-state';error.textContent='Не удалось получить ленту этой игры. Попробуйте обновить страницу позже.';newsRoot.append(error);
+ }
 }
 function renderGames(){
  const filtered=games.filter(g=>g.name.toLowerCase().includes(search.value.trim().toLowerCase()));
  listRoot.replaceChildren();
  filtered.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='game-choice';b.dataset.name=g.name;b.textContent=g.name;b.addEventListener('click',()=>renderNews(g.name));listRoot.append(b)});
- document.getElementById('game-count').textContent=filtered.length+' игр в списке';
+ document.getElementById('game-count').textContent=filtered.length+' из '+games.length+' игр';
  if(!selected&&filtered.length)renderNews(filtered[0].name);
  else if(selected)document.querySelectorAll('.game-choice').forEach(b=>b.classList.toggle('active',b.dataset.name===selected));
 }
@@ -91,16 +130,31 @@ function setTab(which){
  document.getElementById('media-tab').classList.toggle('active',!gamesOn);
  document.getElementById('games-tab').setAttribute('aria-selected',String(gamesOn));
  document.getElementById('media-tab').setAttribute('aria-selected',String(!gamesOn));
+ if(!gamesOn)loadMedia();
+}
+let mediaLoaded=false;
+async function loadMedia(){
+ if(mediaLoaded)return;mediaLoaded=true;
+ const root=document.querySelector('#media-panel .media-content');
+ const state=root.querySelector('.news-state');state.textContent='Загружаем публикации игровых СМИ…';
+ try{
+  const response=await fetch(API+'?label=media&lang=ru&limit=100',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const stories=storyItems(await response.json()).filter(s=>s&&s.title&&s.url);
+  root.querySelector('.news-state')?.remove();
+  if(!stories.length){const empty=document.createElement('div');empty.className='news-state';empty.textContent='В каталоге пока нет публикаций СМИ на русском языке.';root.append(empty);return;}
+  const list=document.createElement('div');list.className='news-list';
+  stories.forEach(s=>{const card=document.createElement('article');card.className='news-card';const h=document.createElement('h3');h.textContent=s.title;const meta=document.createElement('div');meta.className='news-meta';meta.textContent=s.source_name||s.source||s.game||'Игровое СМИ';const a=document.createElement('a');a.href=safeUrl(s.url);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Читать материал →';card.append(meta,h,a);list.append(card)});
+  root.append(list);
+ }catch(e){mediaLoaded=false;state.textContent='Не удалось загрузить ленту СМИ. Попробуйте позже.';}
 }
 document.getElementById('games-tab').addEventListener('click',()=>setTab('games'));
 document.getElementById('media-tab').addEventListener('click',()=>setTab('media'));
 (async()=>{
  try{
-  const [gameResponse,feedResponse]=await Promise.all([fetch('games-list.json?'+Date.now(),{cache:'no-store'}),fetch('games-news.json?'+Date.now(),{cache:'no-store'})]);
-  if(!gameResponse.ok)throw new Error('Не удалось загрузить список игр');
-  const gameData=await gameResponse.json();games=gameData.games||[];
-  if(feedResponse.ok){const feed=await feedResponse.json();items=Array.isArray(feed.items)?feed.items:[];}
+  const response=await fetch('games-list.json?'+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('Не удалось загрузить список игр');
+  const data=await response.json();games=data.games||[];
   renderGames();
- }catch(e){newsRoot.innerHTML='<div class="news-state">Не удалось загрузить список игр. Обновите страницу позже.</div>';}
-})();
-</script></body></html>
+ }catch(e){newsRoot.textContent='Не удалось загрузить список игр. Обновите страницу позже.';}
+})();</script></body></html>
