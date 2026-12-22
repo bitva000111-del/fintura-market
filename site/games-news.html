@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Последние новости игр Lesta Games: Мир танков, Мир кораблей и Tanks Blitz.">
+<title>Игровые новости — ФИНТУРА МАРКЕТ</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#fffaf9;color:#281d24}.news-wrap{max-width:1050px;margin:0 auto;padding:30px 20px 70px}
+.news-wrap h1{font-size:clamp(32px,6vw,48px);margin:18px 0 8px}.news-lead{color:#75666e;line-height:1.6}
+.news-list{display:grid;gap:14px;margin-top:26px}.news-card{background:#fff;border:1px solid #efdce4;border-radius:18px;padding:20px;box-shadow:0 10px 30px #7d173c0b}
+.news-card h2{font-size:20px;line-height:1.35;margin:0 0 9px}.news-card p{color:#75666e;margin:0 0 13px}.news-meta{font-size:12px;color:#9b7a87;margin-bottom:8px}.news-card a{color:#a52c56;font-weight:700;text-decoration:none}
+.news-state{padding:18px;background:#fff;border-radius:14px;color:#75666e}.news-source{margin-top:24px;font-size:13px;color:#8c7580}
+</style></head>
+<body>
+<header class="top"><a class="logo" href="index.html">ФИНТУРА <span>МАРКЕТ</span></a><nav><a href="stores.html">Магазины</a><a href="index.html">Главная</a></nav></header>
+<main class="news-wrap">
+<a class="back" href="index.html">← На главную</a>
+<p class="eyebrow">МИР ИГР И СОБЫТИЙ</p>
+<h1>Игровые новости</h1>
+<p class="news-lead">Новости «Мира танков», «Мира кораблей» и Tanks Blitz из официального раздела Lesta Games.</p>
+<div id="news-list" class="news-list"><div class="news-state">Загружаем новости…</div></div>
+<p class="news-source">Первоисточник: <a href="https://lesta.ru/press/news" target="_blank" rel="noopener noreferrer">официальные новости Lesta Games</a>. На этой странице размещаются заголовки и ссылки на оригинальные публикации.</p>
+</main><footer>ФИНТУРА МАРКЕТ</footer>
+<script>
+(async()=>{const root=document.getElementById('news-list');try{const response=await fetch('games-news.json?'+Date.now());if(!response.ok)throw new Error('feed unavailable');const feed=await response.json();if(!Array.isArray(feed.items)||!feed.items.length)throw new Error('empty feed');root.replaceChildren(...feed.items.map(item=>{const article=document.createElement('article');article.className='news-card';const heading=document.createElement('h2');heading.textContent=item.title;const meta=document.createElement('div');meta.className='news-meta';meta.textContent='Lesta Games';const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Читать на сайте Lesta Games →';article.append(meta,heading,link);return article;}));}catch(e){root.innerHTML='<div class="news-state">Новости временно недоступны. Откройте <a href="https://lesta.ru/press/news">официальную ленту Lesta Games</a>.</div>';}})();
+</script></body></html>
