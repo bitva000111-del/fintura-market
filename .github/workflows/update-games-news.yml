@@ -1,0 +1,41 @@
+name: Обновить игровые новости Lesta Games
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 6,14,22 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установить зависимости
+        run: pip install beautifulsoup4
+      - name: Собрать официальные новости Lesta Games
+        run: python scripts/update_games_news.py
+      - name: Сохранить новые публикации
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/games-news.json
+          if git diff --cached --quiet; then
+            echo "Новых новостей нет."
+          else
+            git commit -m "Update Lesta Games news feed"
+            git push
+          fi
+      - name: Опубликовать сайт
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=vinturamarket --branch=main
