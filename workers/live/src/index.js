@@ -229,7 +229,17 @@ export class LiveRoom {
 
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "content-type, authorization",
+          "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+          "access-control-max-age": "86400",
+        },
+      });
+    }
     const url = new URL(request.url);
     if (url.pathname === "/api/live/health") {
       return json({ ok: true, service: "fintura-live", message: "Сервер прямых эфиров доступен." });
