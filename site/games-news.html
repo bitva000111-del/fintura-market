@@ -18,10 +18,45 @@ body{background:#fffaf9;color:#281d24}.news-wrap{max-width:1050px;margin:0 auto;
 <a class="back" href="index.html">← На главную</a>
 <p class="eyebrow">МИР ИГР И СОБЫТИЙ</p>
 <h1>Игровые новости</h1>
-<p class="news-lead">Новости «Мира танков», «Мира кораблей» и Tanks Blitz из официального раздела Lesta Games.</p>
+<p class="news-lead">Новости «Мира танков», «Мира кораблей» и Tanks Blitz из официальных источников Lesta Games.</p>
 <div id="news-list" class="news-list"><div class="news-state">Загружаем новости…</div></div>
 <p class="news-source">Первоисточник: <a href="https://lesta.ru/press/news" target="_blank" rel="noopener noreferrer">официальные новости Lesta Games</a>. На этой странице размещаются заголовки и ссылки на оригинальные публикации.</p>
 </main><footer>ФИНТУРА МАРКЕТ</footer>
 <script>
-(async()=>{const root=document.getElementById('news-list');try{const response=await fetch('games-news.json?'+Date.now());if(!response.ok)throw new Error('feed unavailable');const feed=await response.json();if(!Array.isArray(feed.items)||!feed.items.length)throw new Error('empty feed');root.replaceChildren(...feed.items.map(item=>{const article=document.createElement('article');article.className='news-card';const heading=document.createElement('h2');heading.textContent=item.title;const meta=document.createElement('div');meta.className='news-meta';meta.textContent='Lesta Games';const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Читать на сайте Lesta Games →';article.append(meta,heading,link);return article;}));}catch(e){root.innerHTML='<div class="news-state">Новости временно недоступны. Откройте <a href="https://lesta.ru/press/news">официальную ленту Lesta Games</a>.</div>';}})();
+const fallbackItems = [
+{title:"Новым владельцем группы компаний «Леста Игры» стала компания АО «Промышленные сооружения»",url:"https://t.me/channellesta/1338",date:"2026-10-16"},
+{title:"Как стать профессиональным киберспортсменом в мобильной игре? Интервью с чемпионом Tanks Blitz",url:"https://t.me/channellesta/1339",date:"2026-10-26"},
+{title:"Наши игры помогают сохранять память о важных исторических событиях",url:"https://t.me/channellesta/1340",date:"2026-11-02"},
+{title:"Впервые включили танк X уровня в игровую подписку",url:"https://t.me/channellesta/1341",date:"2026-11-03"},
+{title:"Добавили новый способ авторизации — Сбер ID",url:"https://t.me/channellesta/1343",date:"2026-11-09"},
+{title:"Tanks Blitz получила две награды премии RuStore 2026",url:"https://t.me/channellesta/1344",date:"2026-11-11"},
+{title:"Финал Кубка чемпионов — главное киберспортивное событие сезона «Мира танков»",url:"https://t.me/channellesta/1345",date:"2026-12-01"},
+{title:"Новогоднее обновление Tanks Blitz с Сергеем Орловым",url:"https://t.me/channellesta/1346",date:"2026-12-03"},
+{title:"Новогоднее обновление «Мира танков» стартовало",url:"https://t.me/channellesta/1347",date:"2026-12-04"},
+{title:"ENEMY — чемпионы Кубка чемпионов «Мира танков»",url:"https://t.me/channellesta/1348",date:"2026-12-08"},
+{title:"Видеоуроки для новичков «Мира танков»",url:"https://t.me/channellesta/1357",date:"2026-12-17"}
+];
+function renderNews(items, note){
+ const root=document.getElementById('news-list');
+ root.replaceChildren();
+ if(note){const status=document.createElement('div');status.className='news-state';status.textContent=note;root.append(status);}
+ items.forEach(item=>{
+  const article=document.createElement('article');article.className='news-card';
+  const meta=document.createElement('div');meta.className='news-meta';meta.textContent=item.date||'Lesta Games';
+  const heading=document.createElement('h2');heading.textContent=item.title;
+  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Читать источник →';
+  article.append(meta,heading,link);root.append(article);
+ });
+}
+(async()=>{
+ try{
+  const response=await fetch('games-news.json?'+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('feed unavailable');
+  const feed=await response.json();
+  if(!Array.isArray(feed.items)||!feed.items.length)throw new Error('empty feed');
+  renderNews(feed.items);
+ }catch(e){
+  renderNews(fallbackItems,'Показаны последние сохранённые новости. Автоматическая лента обновится при следующей успешной проверке.');
+ }
+})();
 </script></body></html>
